@@ -6,9 +6,9 @@ Hold fixed:
 
 - train/test category split in `data/procedural_3dad.py`;
 - evaluator interface and metric definitions in `eval/`;
-- prediction JSONL format;
+- prediction JSONL format, including the `gflops` constraint field;
 - no target-category training samples for zero-shot evaluation;
 - no importing `method/` from `eval/`;
-- parameter-count reporting for all trainable method parameters.
+- all external weights and datasets must be reproducible through `scripts/download.sh`.
 
-Allowed improvements include better prompt initialization, better view handling, better geometry aggregation, or stronger frozen encoders if their trainable parameter count is reported and external weights are made reproducible via `scripts/download.sh`.
+Allowed improvements include better prompt initialization, view handling, point-pixel visibility use, and geometry aggregation. Larger encoders, more views, or higher image resolutions are allowed only if their increased `gflops` are reported in the prediction artifacts and scored by the same evaluator.

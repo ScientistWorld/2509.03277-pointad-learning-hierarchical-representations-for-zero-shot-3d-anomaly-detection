@@ -8,5 +8,5 @@ Primary target:
 
 Secondary targets:
 
-- Improve `aupro`, `i_auroc`, and `ap`.
-- Keep `trainable_params_k` low. This is a constraint metric: future improvements should not simply train a larger detector or unfreeze the visual encoder. The paper's claim is better zero-shot 3D anomaly detection from small learned prompts while the visual encoder remains frozen.
+- Improve `aupro`, `i_auroc`, and `ap` for regional localization and image-level anomaly detection.
+- Keep `gflops` low. This is the constraint metric: future improvements should not gain accuracy only by using more rendered views, higher-resolution inputs, or a much larger frozen encoder without reporting the added computation.

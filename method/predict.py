@@ -8,7 +8,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from data.dataset import PointADDataset, collate_samples
-from method.model import ModelConfig, PointADPlus
+from method.model import ModelConfig, PointADPlus, estimate_gflops
 
 
 def main() -> None:
@@ -26,6 +26,7 @@ def main() -> None:
     model = PointADPlus(cfg, pointad_only=ckpt.get("variant") == "pointad").to(device)
     model.load_state_dict(ckpt["model"])
     model.eval()
+    variant = "pointad" if ckpt.get("variant") == "pointad" else "pointad_plus"
     ds = PointADDataset(args.data, args.split)
     loader = DataLoader(ds, batch_size=args.batch_size, shuffle=False, num_workers=0, collate_fn=collate_samples)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
@@ -35,13 +36,14 @@ def main() -> None:
             out = model(tensors)
             point_scores = out["point_score"].cpu()
             image_scores = out["image_score"].cpu()
+            gflops = estimate_gflops(variant, cfg.image_size, tensors["images"].shape[1])
             for i, sample_id in enumerate(batch["id"]):
                 rec = {
                     "id": sample_id,
-                    "method": "pointad" if ckpt.get("variant") == "pointad" else "pointad_plus",
+                    "method": variant,
                     "image_score": float(image_scores[i]),
                     "point_scores": point_scores[i].tolist(),
-                    "param_count": int(ckpt.get("trainable_parameters", 0)),
+                    "gflops": float(gflops),
                 }
                 f.write(json.dumps(rec) + "\n")
 

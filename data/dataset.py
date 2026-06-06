@@ -33,6 +33,7 @@ class PointADDataset(Dataset):
             "images": torch.from_numpy(arr["images"]).float(),
             "view_masks": torch.from_numpy(arr["view_masks"]).float(),
             "uvz": torch.from_numpy(arr["uvz"]).float(),
+            "visibility": torch.from_numpy(arr["visibility"]).float() if "visibility" in arr.files else torch.ones(arr["uvz"].shape[:2]).float(),
             "image_label": torch.tensor(int(arr["image_label"]), dtype=torch.long),
         }
 
@@ -40,7 +41,7 @@ class PointADDataset(Dataset):
 def collate_samples(batch: Iterable[dict[str, object]]) -> dict[str, object]:
     items = list(batch)
     out: dict[str, object] = {}
-    for key in ["points", "point_labels", "images", "view_masks", "uvz", "image_label"]:
+    for key in ["points", "point_labels", "images", "view_masks", "uvz", "visibility", "image_label"]:
         out[key] = torch.stack([item[key] for item in items])  # type: ignore[index]
     out["id"] = [item["id"] for item in items]
     out["category"] = [item["category"] for item in items]

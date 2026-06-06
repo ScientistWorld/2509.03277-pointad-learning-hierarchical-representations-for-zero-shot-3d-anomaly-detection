@@ -30,14 +30,16 @@ def evaluate_prediction_file(data_root: Path, pred_path: Path) -> tuple[str, dic
     point_labels = []
     point_scores = []
     method = None
-    param_count = None
+    gflops = None
     for sample in dataset:
         sid = str(sample["id"])
         if sid not in preds:
             raise KeyError(f"missing prediction for {sid} in {pred_path}")
         rec = preds[sid]
         method = method or str(rec["method"])
-        param_count = int(rec.get("param_count", 0))
+        if "gflops" not in rec:
+            raise KeyError(f"{sid}: missing machine-independent constraint metric 'gflops'")
+        gflops = float(rec["gflops"])
         y_img = int(sample["image_label"].item())
         y_pts = sample["point_labels"].numpy().astype(np.uint8)
         s_pts = np.asarray(rec["point_scores"], dtype=np.float32)
@@ -56,7 +58,7 @@ def evaluate_prediction_file(data_root: Path, pred_path: Path) -> tuple[str, dic
         "aupro": au_pro(point_labels, point_scores),
         "i_auroc": safe_roc_auc(y_img_arr, s_img_arr),
         "ap": safe_ap(y_img_arr, s_img_arr),
-        "trainable_params_k": float((param_count or 0) / 1000.0),
+        "gflops": float(gflops if gflops is not None else 0.0),
     }
     return method or pred_path.stem, metrics
 

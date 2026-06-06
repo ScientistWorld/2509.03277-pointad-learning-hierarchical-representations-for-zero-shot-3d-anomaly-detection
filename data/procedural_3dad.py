@@ -98,11 +98,12 @@ def _rotation_x(angle: float) -> np.ndarray:
     return np.array([[1, 0, 0], [0, c, -s], [0, s, c]], dtype=np.float32)
 
 
-def _render_views(points: np.ndarray, labels: np.ndarray, image_size: int, views: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _render_views(points: np.ndarray, labels: np.ndarray, image_size: int, views: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     angles = np.linspace(-0.8 * math.pi, 0.8 * math.pi, views, dtype=np.float32)
     images = np.zeros((views, 3, image_size, image_size), dtype=np.float32)
     masks = np.zeros((views, image_size, image_size), dtype=np.uint8)
     uvz = np.zeros((views, len(points), 3), dtype=np.float32)
+    visibility = np.zeros((views, len(points)), dtype=np.uint8)
     span = 2.35
     for k, angle in enumerate(angles):
         rot = _rotation_x(float(angle))
@@ -121,6 +122,8 @@ def _render_views(points: np.ndarray, labels: np.ndarray, image_size: int, views
                 depth[v[idx], u[idx]] = z[idx]
                 owner[v[idx], u[idx]] = idx
         visible = owner >= 0
+        visible_points = owner[visible]
+        visibility[k, visible_points] = 1
         z_vis = depth[visible]
         zn = (z_vis - z_vis.min()) / (z_vis.ptp() + 1e-6)
         images[k, 0][visible] = 0.20 + 0.65 * zn
@@ -128,7 +131,7 @@ def _render_views(points: np.ndarray, labels: np.ndarray, image_size: int, views
         images[k, 2][visible] = 0.55
         anomaly_pixels = visible & (labels[np.maximum(owner, 0)] > 0)
         masks[k, anomaly_pixels] = 1
-    return images, masks, uvz
+    return images, masks, uvz, visibility
 
 
 def build_dataset(root: Path, spec: DatasetSpec) -> None:
@@ -147,7 +150,7 @@ def build_dataset(root: Path, spec: DatasetSpec) -> None:
                 labels = np.zeros(spec.points_per_cloud, dtype=np.uint8)
                 if is_anomaly:
                     pts, labels = _inject_anomaly(pts, rng)
-                images, view_masks, uvz = _render_views(pts, labels, spec.image_size, spec.views)
+                images, view_masks, uvz, visibility = _render_views(pts, labels, spec.image_size, spec.views)
                 name = f"{split}_{sample_id:05d}_{category}_{'anomaly' if is_anomaly else 'normal'}"
                 np.savez_compressed(
                     root / f"{name}.npz",
@@ -156,6 +159,7 @@ def build_dataset(root: Path, spec: DatasetSpec) -> None:
                     images=images,
                     view_masks=view_masks,
                     uvz=uvz,
+                    visibility=visibility,
                     image_label=np.array(int(is_anomaly), dtype=np.int64),
                     category=np.array(category),
                     split=np.array(split),

@@ -17,9 +17,11 @@
 - [x] Rebalance PointAD+ fused score and loss weights.
 - [x] Rerun after PointAD+ objective rebalance.
 - [x] Remove synthetic anomaly-color shortcut from procedural data.
-- [x] Calibrate explicit geometry saliency without per-sample max normalization.
-- [x] Rerun on geometry-only procedural defects.
-- [x] Reach core claim or document remaining gap.
-- [x] Package final action and progress notes.
+- [x] Remove explicit handcrafted geometry saliency shortcut.
+- [x] Restore paper-reported reference targets.
+- [x] Add visibility-aware point-pixel aggregation.
+- [ ] Rerun corrected CLIP-backed PointAD+ job.
+- [ ] Reach core claim or document remaining gap.
+- [ ] Package final action and progress notes.
 - [x] Audit continuation issue: replace handcrafted descriptor stand-in with frozen CLIP.
-- [x] Validate corrected CLIP-backed PointAD+ on compact and default procedural splits.
+- [ ] Validate corrected CLIP-backed PointAD+ on compact and default procedural splits.

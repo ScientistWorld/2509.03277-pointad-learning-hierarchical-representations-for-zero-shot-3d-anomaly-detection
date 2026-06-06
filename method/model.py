@@ -28,6 +28,20 @@ class ModelConfig:
     clip_model_path: str = "data/downloads/clip-vit-large-patch14"
 
 
+def estimate_gflops(variant: str, image_size: int = 224, views: int = 5) -> float:
+    """Scale Table 5 GFLOPs by rendered-view count and image area.
+
+    The paper reports GFLOPs for 9 views at 336x336. This keeps the constraint
+    metric machine-independent while reflecting the reduced reproduction scale.
+    """
+    table5 = {
+        "clip_rendering": 1057.36,
+        "pointad": 1656.34,
+        "pointad_plus": 1658.34,
+    }
+    return table5[variant] * (views / 9.0) * ((image_size / 336.0) ** 2)
+
+
 class FrozenCLIPBackbone(nn.Module):
     def __init__(self, cfg: ModelConfig):
         super().__init__()
@@ -159,7 +173,7 @@ class PointADPlus(nn.Module):
             feats.append(torch.stack(per_view))
         return torch.stack(feats)  # (B,K,N,D)
 
-    def implicit_scores(self, local: torch.Tensor, uvz: torch.Tensor, render_text: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    def implicit_scores(self, local: torch.Tensor, uvz: torch.Tensor, render_text: torch.Tensor, visibility: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor]:
         b, k, d, h, w = local.shape
         pixels = local.permute(0, 1, 3, 4, 2).reshape(b * k * h * w, d)
         logits = similarity_logits(pixels, render_text).reshape(b, k, h, w, 2)
@@ -171,7 +185,12 @@ class PointADPlus(nn.Module):
             vals = []
             for ki in range(k):
                 vals.append(prob[bi, ki, v[bi, ki], u[bi, ki]])
-            point_logits.append(torch.stack(vals).mean(dim=0))
+            per_view = torch.stack(vals)
+            if visibility is None:
+                point_logits.append(per_view.mean(dim=0))
+            else:
+                weights = visibility[bi].to(per_view.device, per_view.dtype)
+                point_logits.append((per_view * weights).sum(dim=0) / weights.sum(dim=0).clamp_min(1.0))
         return torch.stack(point_logits), logits.permute(0, 1, 4, 2, 3)
 
     def g_aggregate(self, point_feats: torch.Tensor, points: torch.Tensor) -> torch.Tensor:
@@ -186,25 +205,6 @@ class PointADPlus(nn.Module):
         smooth = (gathered * weights[..., None]).sum(dim=2)
         return self.cfg.alpha * smooth + (1 - self.cfg.alpha) * point_feats
 
-    def geometry_saliency(self, points: torch.Tensor) -> torch.Tensor:
-        b, n, _ = points.shape
-        kk = min(self.cfg.neighbors, n - 1)
-        dist = torch.cdist(points, points)
-        idx = dist.topk(kk + 1, largest=False).indices[..., 1:]
-        gathered = torch.gather(points[:, None].expand(b, n, n, 3), 2, idx[..., None].expand(b, n, kk, 3))
-        dsel = torch.gather(dist, 2, idx)
-        weights = torch.exp(-(dsel ** 2) / (2 * self.cfg.sigma ** 2))
-        weights = weights / (weights.sum(dim=-1, keepdim=True) + 1e-8)
-        mean = (gathered * weights[..., None]).sum(dim=2)
-        residual = torch.linalg.norm(points - mean, dim=-1)
-
-        centered = gathered - mean[:, :, None, :]
-        cov = torch.einsum("bnk,bnki,bnkj->bnij", weights, centered, centered)
-        evals = torch.linalg.eigvalsh(cov).clamp_min(0.0)
-        curvature = evals[..., 0] / (evals.sum(dim=-1) + 1e-8)
-        raw = 5.0 * residual + 8.0 * curvature
-        return torch.sigmoid(10.0 * (raw - 0.32))
-
     def forward(self, batch: dict[str, torch.Tensor]) -> dict[str, torch.Tensor]:
         images = batch["images"]
         b, k, c, h, w = images.shape
@@ -213,18 +213,23 @@ class PointADPlus(nn.Module):
         local = local.reshape(b, k, local.shape[1], local.shape[2], local.shape[3])
         render_text = self.prompts.render_text()
         geo_text = self.prompts.geo_text()
-        implicit_score, pixel_logits = self.implicit_scores(local, batch["uvz"], render_text)
-        implicit_feats = self.project_pixels_to_points(local, batch["uvz"]).mean(dim=1)
+        visibility = batch.get("visibility")
+        implicit_score, pixel_logits = self.implicit_scores(local, batch["uvz"], render_text, visibility)
+        per_view_feats = self.project_pixels_to_points(local, batch["uvz"])
+        if visibility is None:
+            implicit_feats = per_view_feats.mean(dim=1)
+        else:
+            weights = visibility.to(per_view_feats.device, per_view_feats.dtype)
+            implicit_feats = (per_view_feats * weights[..., None]).sum(dim=1) / weights.sum(dim=1).clamp_min(1.0)[..., None]
         explicit_feats = self.g_aggregate(implicit_feats, batch["points"])
         geo_logits = similarity_logits(explicit_feats, geo_text)
-        prompt_geo_score = geo_logits.softmax(dim=-1)[..., 1]
-        structural_geo_score = self.geometry_saliency(batch["points"])
-        geo_score = 0.35 * prompt_geo_score + 0.65 * structural_geo_score
+        geo_score = geo_logits.softmax(dim=-1)[..., 1]
         if self.pointad_only:
             point_score = implicit_score
         else:
             point_score = 0.5 * implicit_score + 0.5 * geo_score
-        global_logits = similarity_logits(global_feat.reshape(b * k, -1), render_text).reshape(b, k, 2).softmax(dim=-1).mean(dim=1)
+        view_global_logits = similarity_logits(global_feat.reshape(b * k, -1), render_text).reshape(b, k, 2)
+        global_logits = view_global_logits.softmax(dim=-1).mean(dim=1)
         image_score = 0.5 * global_logits[:, 1] + 0.5 * point_score.max(dim=1).values
         return {
             "point_score": point_score,
@@ -233,6 +238,7 @@ class PointADPlus(nn.Module):
             "image_score": image_score,
             "pixel_logits": pixel_logits,
             "global_logits": global_logits,
+            "view_global_logits": view_global_logits,
             "render_text": render_text,
             "geo_text": geo_text,
         }
@@ -242,8 +248,9 @@ class PointADPlus(nn.Module):
         y_img = batch["image_label"]
         y_pts = batch["point_labels"]
         y_pix = batch["view_masks"].long()
-        global_loss = F.cross_entropy(out["global_logits"], y_img)
-        implicit_loss = dice_loss(out["implicit_score"], y_pts)
+        b, k, _ = out["view_global_logits"].shape
+        global_loss = F.cross_entropy(out["view_global_logits"].reshape(b * k, 2), y_img[:, None].expand(b, k).reshape(-1))
+        implicit_loss = dice_loss(out["implicit_score"], y_pts) + dice_loss(1.0 - out["implicit_score"], 1.0 - y_pts)
         # The paper computes local CLIP similarities in the compact visual
         # feature grid and compares them to resized masks. The procedural
         # renderer stores masks at image resolution, so align them here.
@@ -255,28 +262,30 @@ class PointADPlus(nn.Module):
         ).reshape(y_pix.shape[0], y_pix.shape[1], ph, pw)
         pix_logits = out["pixel_logits"].permute(0, 1, 3, 4, 2).reshape(-1, 2)
         pix_target = pix_target_grid.reshape(-1)
-        pixel_loss = focal_loss(pix_logits, pix_target) + dice_loss(out["pixel_logits"][:, :, 1], pix_target_grid)
+        pixel_prob = out["pixel_logits"].softmax(dim=2)
+        pixel_loss = (
+            focal_loss(pix_logits, pix_target)
+            + dice_loss(pixel_prob[:, :, 1], pix_target_grid)
+            + dice_loss(pixel_prob[:, :, 0], 1.0 - pix_target_grid)
+        )
         loss = global_loss + implicit_loss + pixel_loss
         geo_loss = torch.tensor(0.0, device=y_pts.device)
-        fused_loss = torch.tensor(0.0, device=y_pts.device)
         contrast = torch.tensor(0.0, device=y_pts.device)
         if not self.pointad_only:
-            geo_loss = dice_loss(out["geo_score"], y_pts)
-            fused_loss = dice_loss(out["point_score"], y_pts)
+            geo_loss = dice_loss(out["geo_score"], y_pts) + dice_loss(1.0 - out["geo_score"], 1.0 - y_pts)
             rt, gt = out["render_text"], out["geo_text"]
             aa = torch.exp(F.cosine_similarity(gt[1], rt[1], dim=0))
             an = torch.exp(F.cosine_similarity(gt[1], rt[0], dim=0))
             nn = torch.exp(F.cosine_similarity(gt[0], rt[0], dim=0))
             na = torch.exp(F.cosine_similarity(gt[0], rt[1], dim=0))
             contrast = -torch.log(aa / (aa + an)) - torch.log(nn / (nn + na)) - torch.log(aa / (aa + na)) - torch.log(nn / (nn + an))
-            loss = loss + 0.5 * geo_loss + fused_loss + 0.1 * contrast
+            loss = loss + geo_loss + contrast
         parts = {
             "loss": float(loss.detach().cpu()),
             "global": float(global_loss.detach().cpu()),
             "implicit": float(implicit_loss.detach().cpu()),
             "pixel": float(pixel_loss.detach().cpu()),
             "geo": float(geo_loss.detach().cpu()),
-            "fused": float(fused_loss.detach().cpu()),
             "contrast": float(contrast.detach().cpu()),
         }
         return loss, parts

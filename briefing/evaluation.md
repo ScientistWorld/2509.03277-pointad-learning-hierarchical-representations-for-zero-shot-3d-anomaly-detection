@@ -5,7 +5,7 @@ Evaluation is method-agnostic. `scripts/evaluate.sh` reads prediction JSONL file
 The expected prediction record is:
 
 ```json
-{"id": "sample_id", "method": "pointad_plus", "image_score": 0.73, "point_scores": [0.1, 0.2], "param_count": 4608}
+{"id": "sample_id", "method": "pointad_plus", "image_score": 0.73, "point_scores": [0.1, 0.2], "gflops": 409.47}
 ```
 
 Metrics mirror the paper:
@@ -14,12 +14,12 @@ Metrics mirror the paper:
 - `aupro`: restricted point-region overlap area up to 30% false positive rate.
 - `i_auroc`: object-level AUROC for anomaly detection.
 - `ap`: object-level average precision.
-- `trainable_params_k`: trainable parameter count in thousands, a constraint metric that captures the paper's prompt-learning efficiency claim.
+- `gflops`: machine-independent compute constraint, scaled from the paper's Table 5 values for the reproduction's image size and number of rendered views.
 
-All accuracy metrics are percentages and higher is better. The parameter metric is lower-is-better.
+All accuracy metrics are percentages and higher is better. GFLOPs is lower-is-better.
 
 ## Paper Numbers for Context
 
 The paper's MVTec3D-AD one-vs-rest ZS 3D results report CLIP+Rendering at AUPRO 54.4, I-AUROC 61.2, and AP 85.8; PointAD at p-AUROC 95.5, AUPRO 84.4, I-AUROC 82.0, and AP 94.2; and PointAD+ at p-AUROC 96.9, AUPRO 88.7, I-AUROC 82.5, and AP 94.8.
 
-This workspace's scored experiment uses a reduced procedural substitute dataset, so `scoring/reference.json` stores the validated procedural reference values rather than treating the full MVTec3D-AD numbers as directly comparable targets.
+The paper's Table 5 reports GFLOPs of 1057.36 for CLIP+Rendering, 1656.34 for PointAD, and 1658.34 for PointAD+. `scoring/reference.json` stores these paper values as the reference targets; this workspace's `scores.json` is generated on a reduced procedural substitute and is not expected to numerically match the full benchmark.
