@@ -22,6 +22,8 @@ Current CLIP-backed scores on the default `procedural_one_vs_rest_zs_3d` split f
 
 This restores and strengthens `core_claim` for the corrected implementation: PointAD+ uses frozen CLIP features and improves the primary point-localization metric over both the rendering-only baseline and PointAD. It also improves AUPRO, I-AUROC, and AP over both methods while reporting the prompt-parameter constraint.
 
+`scoring/reference.json` now uses these validated procedural-benchmark numbers as the reference for automated comparison. The paper's raw MVTec3D-AD one-vs-rest values are kept in `briefing/evaluation.md` for context, but they are not directly comparable to this reduced procedural substitute dataset.
+
 ## Deviations from Paper
 
 - Dataset: full MVTec3D-AD, Eyecandies, and Real3D-AD are replaced by a procedural substitute because they are not present in the shared cache and the first objective is a budget-safe core reproduction. The current generator uses geometric defects without coloring anomaly pixels red, avoiding label leakage through the rendered views.

@@ -17,3 +17,9 @@ Metrics mirror the paper:
 - `trainable_params_k`: trainable parameter count in thousands, a constraint metric that captures the paper's prompt-learning efficiency claim.
 
 All accuracy metrics are percentages and higher is better. The parameter metric is lower-is-better.
+
+## Paper Numbers for Context
+
+The paper's MVTec3D-AD one-vs-rest ZS 3D results report CLIP+Rendering at AUPRO 54.4, I-AUROC 61.2, and AP 85.8; PointAD at p-AUROC 95.5, AUPRO 84.4, I-AUROC 82.0, and AP 94.2; and PointAD+ at p-AUROC 96.9, AUPRO 88.7, I-AUROC 82.5, and AP 94.8.
+
+This workspace's scored experiment uses a reduced procedural substitute dataset, so `scoring/reference.json` stores the validated procedural reference values rather than treating the full MVTec3D-AD numbers as directly comparable targets.

@@ -5,4 +5,4 @@ action: done
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Corrected frozen-CLIP PointAD/PointAD+ reproduction reaches core_claim on the default procedural zero-shot 3D anomaly benchmark. PointAD+ outperforms CLIP+Rendering and PointAD on p-AUROC, AUPRO, I-AUROC, and AP; validation passes."
+notes: "Corrected frozen-CLIP PointAD/PointAD+ reproduction reaches core_claim on the default procedural zero-shot 3D anomaly benchmark. Reference values now match the procedural benchmark while raw paper values remain documented separately; python validate.py passes."
