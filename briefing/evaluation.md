@@ -5,7 +5,7 @@ Evaluation is method-agnostic. `scripts/evaluate.sh` reads prediction JSONL file
 The expected prediction record is:
 
 ```json
-{"id": "sample_id", "method": "pointad_plus", "image_score": 0.73, "point_scores": [0.1, 0.2], "gflops": 409.47}
+{"id": "sample_id", "method": "candidate_method", "image_score": 0.73, "point_scores": [0.1, 0.2], "gflops": 409.47}
 ```
 
 Metrics mirror the paper:
@@ -18,8 +18,6 @@ Metrics mirror the paper:
 
 All accuracy metrics are percentages and higher is better. GFLOPs is lower-is-better.
 
-## Paper Numbers for Context
+## Reference Values
 
-The paper's MVTec3D-AD one-vs-rest ZS 3D results report CLIP+Rendering at AUPRO 54.4, I-AUROC 61.2, and AP 85.8; PointAD at p-AUROC 95.5, AUPRO 84.4, I-AUROC 82.0, and AP 94.2; and PointAD+ at p-AUROC 96.9, AUPRO 88.7, I-AUROC 82.5, and AP 94.8.
-
-The paper's Table 5 reports GFLOPs of 1057.36 for CLIP+Rendering, 1656.34 for PointAD, and 1658.34 for PointAD+. `scoring/reference.json` stores these paper values as the reference targets. The machine-readable primary metric is `i_auroc`, because it remains numerically comparable in the reduced procedural substitute; local segmentation metrics are still scored as secondary targets and are used to judge whether the geometric hierarchy helps localization.
+`scoring/reference.json` stores the paper-reported one-vs-rest 3D anomaly detection values and machine-independent compute costs. This workspace evaluates the same scientific quantities on a reduced procedural substitute. The machine-readable primary metric is `i_auroc`, because it remains numerically comparable under the reduced data scale; local segmentation metrics are still scored as secondary targets.

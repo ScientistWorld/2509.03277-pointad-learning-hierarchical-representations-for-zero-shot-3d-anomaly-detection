@@ -11,4 +11,4 @@ Hold fixed:
 - no importing `method/` from `eval/`;
 - all external weights and datasets must be reproducible through `scripts/download.sh`.
 
-Allowed improvements include better prompt initialization, view handling, point-pixel visibility use, and geometry aggregation. Larger encoders, more views, or higher image resolutions are allowed only if their increased `gflops` are reported in the prediction artifacts and scored by the same evaluator.
+Allowed improvements must preserve the zero-shot setting and the prediction interface. Larger input representations, more expensive feature extractors, or higher-resolution processing are allowed only if their increased `gflops` are reported in the prediction artifacts and scored by the same evaluator.
