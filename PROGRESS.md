@@ -26,6 +26,8 @@ Current corrected scores from job `b64a45f7-913` on `procedural_one_vs_rest_zs_3
 
 This supports `core_claim` at the reduced procedural scale: the actual PointAD+ computation improves every benefit metric over PointAD while adding only 0.49 scaled GFLOPs. The gains over PointAD are +2.95 I-AUROC on the machine-readable primary metric, plus +8.91 p-AUROC, +2.86 AUPRO, and +1.97 AP as secondary localization/precision metrics. The workspace remains at `core_claim` rather than a higher milestone because the result covers one procedural substitute experiment, not additional public benchmark settings from the paper.
 
+Packaging audit on 2026-06-06 found that the canonical `scripts/evaluate.sh`/`scores.json` path lagged behind the stricter train/test evaluators: it omitted category-balanced metrics and did not reject mixed-method prediction files. `eval/evaluate.py` now emits `category_p_auroc` and `category_i_pairwise`, validates a single method per prediction file, and averages the `gflops` constraint across samples. `scripts/run.sh` now regenerates canonical `scores.json`, train/test score slices, and runs `python validate.py --compare`.
+
 ## Deviations from Paper
 
 - Dataset: full MVTec3D-AD, Eyecandies, and Real3D-AD are replaced by a procedural substitute because the first objective is a budget-safe core reproduction package. The generator uses geometric defects without coloring anomaly pixels red, avoiding label leakage through rendered views.

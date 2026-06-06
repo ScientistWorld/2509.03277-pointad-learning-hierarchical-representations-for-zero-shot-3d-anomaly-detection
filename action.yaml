@@ -1,9 +1,9 @@
-# This iteration has finished the train/test scoring pass.
-# Once you set action to 'done', STOP immediately.
+# Regenerate canonical scoring after evaluator packaging fixes.
+# Once submitted, STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: done
+action: submit
 gpus: 0
-test: false
+test: true
 milestone: core_claim
-notes: "Packaged fresh-clone downloads: CLIP fetch remains public and procedural data is generated before method runs."
+notes: "CPU test job to regenerate scores.json with category-balanced metrics, refresh train/test score slices, and run validate.py --compare."

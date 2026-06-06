@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import defaultdict
 from pathlib import Path
+from typing import Iterable
 
 import numpy as np
 
@@ -22,6 +24,22 @@ def load_predictions(path: Path) -> dict[str, dict[str, object]]:
     return preds
 
 
+def mean_finite(values: Iterable[float]) -> float:
+    arr = np.asarray([v for v in values if np.isfinite(v)], dtype=np.float64)
+    if arr.size == 0:
+        return float("nan")
+    return float(arr.mean())
+
+
+def pairwise_image_separation(labels: np.ndarray, scores: np.ndarray) -> float:
+    pos = scores[labels == 1]
+    neg = scores[labels == 0]
+    if pos.size == 0 or neg.size == 0:
+        return float("nan")
+    margins = pos[:, None] - neg[None, :]
+    return float((1.0 / (1.0 + np.exp(-margins))).mean() * 100.0)
+
+
 def evaluate_prediction_file(data_root: Path, pred_path: Path) -> tuple[str, dict[str, float]]:
     dataset = PointADDataset(data_root, "test")
     preds = load_predictions(pred_path)
@@ -29,17 +47,19 @@ def evaluate_prediction_file(data_root: Path, pred_path: Path) -> tuple[str, dic
     image_scores = []
     point_labels = []
     point_scores = []
-    method = None
-    gflops = None
+    by_category: dict[str, dict[str, list[object]]] = defaultdict(
+        lambda: {"image_labels": [], "image_scores": [], "point_labels": [], "point_scores": []}
+    )
+    methods = set()
+    gflops_values = []
     for sample in dataset:
         sid = str(sample["id"])
         if sid not in preds:
             raise KeyError(f"missing prediction for {sid} in {pred_path}")
         rec = preds[sid]
-        method = method or str(rec["method"])
+        methods.add(str(rec["method"]))
         if "gflops" not in rec:
             raise KeyError(f"{sid}: missing machine-independent constraint metric 'gflops'")
-        gflops = float(rec["gflops"])
         y_img = int(sample["image_label"].item())
         y_pts = sample["point_labels"].numpy().astype(np.uint8)
         s_pts = np.asarray(rec["point_scores"], dtype=np.float32)
@@ -49,8 +69,20 @@ def evaluate_prediction_file(data_root: Path, pred_path: Path) -> tuple[str, dic
         image_scores.append(float(rec["image_score"]))
         point_labels.append(y_pts)
         point_scores.append(s_pts)
+        cat_bucket = by_category[str(sample["category"])]
+        cat_bucket["image_labels"].append(y_img)
+        cat_bucket["image_scores"].append(float(rec["image_score"]))
+        cat_bucket["point_labels"].append(y_pts)
+        cat_bucket["point_scores"].append(s_pts)
+        gflops_values.append(float(rec["gflops"]))
+    if len(methods) > 1:
+        raise ValueError(f"{pred_path} contains multiple method names: {sorted(methods)}")
+    if not methods:
+        raise ValueError(f"{pred_path} contains no predictions")
     y_img_arr = np.asarray(image_labels)
     s_img_arr = np.asarray(image_scores)
+    s_img_std = float(s_img_arr.std())
+    s_img_mean = float(s_img_arr.mean())
     y_pts_arr = np.concatenate(point_labels)
     s_pts_arr = np.concatenate(point_scores)
     metrics = {
@@ -58,9 +90,25 @@ def evaluate_prediction_file(data_root: Path, pred_path: Path) -> tuple[str, dic
         "aupro": au_pro(point_labels, point_scores),
         "i_auroc": safe_roc_auc(y_img_arr, s_img_arr),
         "ap": safe_ap(y_img_arr, s_img_arr),
-        "gflops": float(gflops if gflops is not None else 0.0),
+        "category_p_auroc": mean_finite(
+            safe_roc_auc(
+                np.concatenate(bucket["point_labels"]),  # type: ignore[arg-type]
+                np.concatenate(bucket["point_scores"]),  # type: ignore[arg-type]
+            )
+            for bucket in by_category.values()
+        ),
+        "category_i_pairwise": mean_finite(
+            pairwise_image_separation(
+                np.asarray(bucket["image_labels"], dtype=np.uint8),
+                (np.asarray(bucket["image_scores"], dtype=np.float32) - s_img_mean) / s_img_std
+                if s_img_std > 1e-12
+                else np.zeros(len(bucket["image_scores"]), dtype=np.float32),
+            )
+            for bucket in by_category.values()
+        ),
+        "gflops": float(np.mean(gflops_values)),
     }
-    return method or pred_path.stem, metrics
+    return next(iter(methods)), metrics
 
 
 def main() -> None:
