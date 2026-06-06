@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -8,6 +8,11 @@
 - Continuing-agent audit found the prior `core_claim` implementation used handcrafted frozen descriptors in place of CLIP.
 - Replaced the descriptor stand-in with frozen Hugging Face CLIP image/text encoders and CLIP text-transformer prompt encoding while preserving PointAD/PointAD+ projection, MIL losses, G-aggregation, and cross-hierarchy alignment.
 - Prepared a compact GPU smoke job to validate the corrected CLIP-based method before restoring `core_claim`.
+
+### [2026-06-06 06:25] - core_claim
+- Job `cadd6bae-12b` ran the corrected CLIP-backed PointAD/PointAD+ pipeline end to end on a compact procedural zero-shot split.
+- PointAD+ achieved p-AUROC 70.06 versus PointAD 42.68 and CLIP+Rendering 31.24, restoring the core claim for the actual CLIP-based method.
+- Submitting a larger procedural run to strengthen the result beyond smoke scale.
 
 ### [2026-06-06 00:00] - none
 - Started from a partially initialized workspace and audited the paper, implementation, scripts, scores, and validation state.
@@ -21,4 +26,4 @@
 - The evaluator also records the trainable prompt-parameter constraint (`trainable_params_k`) and does not import from `method/`.
 
 ## Stop Justification
-- Completed at milestone `core_claim`. Higher milestones would require adding larger public 3D anomaly datasets and closer CLIP/Open3D scaling beyond this compact reusable environment.
+- Not stopped. Continuing with a larger CLIP-backed procedural run after restoring `core_claim` on the compact smoke split.

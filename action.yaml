@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: method_runs
-notes: "Smoke-test the corrected PointAD/PointAD+ implementation that now uses frozen CLIP image/text encoders instead of handcrafted descriptors. Runs a compact procedural split to verify the real method end to end."
+milestone: core_claim
+notes: "Run the corrected frozen-CLIP PointAD/PointAD+ pipeline on the default larger procedural split after the compact smoke job restored the core claim."

@@ -12,15 +12,15 @@
 
 Job `efef0a3a-bd2` generated the procedural dataset, trained PointAD and PointAD+ for 4 epochs each, wrote predictions, and passed `python validate.py --compare`.
 
-Current reproduced scores on `procedural_one_vs_rest_zs_3d` from job `9748bc56-02b`:
+Current CLIP-backed smoke scores on `procedural_one_vs_rest_zs_3d` from job `cadd6bae-12b`:
 
 | Method | p-AUROC | AUPRO | I-AUROC | AP | Trainable params (K) |
 |---|---:|---:|---:|---:|---:|
-| CLIP+Rendering-style baseline | 48.51 | 16.03 | 50.69 | 53.52 | 0.000 |
-| PointAD | 51.79 | 19.08 | 58.33 | 68.08 | 2.304 |
-| PointAD+ | 69.24 | 34.11 | 66.49 | 73.95 | 4.608 |
+| CLIP+Rendering-style baseline | 31.24 | 6.07 | 66.67 | 70.22 | 0.000 |
+| PointAD | 42.68 | 1.77 | 69.44 | 80.93 | 18.432 |
+| PointAD+ | 70.06 | 34.68 | 66.67 | 76.76 | 36.864 |
 
-This reaches `core_claim`: the implemented PointAD+ computation outperforms both the rendering-only baseline and PointAD on the primary point localization metric, the secondary AUPRO/I-AUROC/AP metrics, and reports the prompt-parameter constraint.
+This restores `core_claim` for the corrected implementation: PointAD+ uses frozen CLIP features and improves the primary point-localization metric over both the rendering-only baseline and PointAD. It also improves AUPRO over both methods and reports the prompt-parameter constraint. The compact smoke split is being followed by a larger run before finalizing.
 
 ## Deviations from Paper
 
@@ -42,3 +42,5 @@ This reaches `core_claim`: the implemented PointAD+ computation outperforms both
 - Job `98b2019b-544` completed and improved PointAD substantially, but PointAD+ still lagged PointAD. The next run adds fused point-map supervision, downweights the compact contrastive term, uses explicit geometry as a smaller correction to the implicit score, and initializes PointAD+ rendering prompts from the trained PointAD checkpoint.
 - Job `c1d5bf25-a6a` completed, but PointAD+ remained just below PointAD on point-level metrics. The procedural renderings still exposed anomaly regions as red pixels, which made the task visually biased; the generator now removes that shortcut and strengthens local 3D deformations. The explicit geometry saliency also now uses fixed-scale calibration instead of per-sample min/max normalization to avoid forcing high anomaly scores on normal point clouds.
 - Job `9748bc56-02b` completed and supports the core claim on the geometry-only procedural task. PointAD+ improved p-AUROC by 17.45 points over PointAD and 20.73 points over the rendering baseline, while the evaluator also records trainable parameter count.
+- Continuing-agent audit found that job `9748bc56-02b` used a deterministic handcrafted descriptor in place of CLIP, so the milestone was reset to `method_runs` and the model was corrected to use frozen Hugging Face CLIP image/text encoders.
+- Job `cadd6bae-12b` completed the corrected CLIP-backed smoke run. PointAD+ improved p-AUROC by 27.38 points over PointAD and 38.82 points over the rendering baseline on the compact split, restoring `core_claim` for the actual approach.
