@@ -1,0 +1,36 @@
+{
+  "experiments": {
+    "procedural_one_vs_rest_zs_3d": {
+      "slice": "train",
+      "results": {
+        "clip_rendering": {
+          "p_auroc": 35.57699566117933,
+          "aupro": 6.547185492763724,
+          "i_auroc": 53.47222222222222,
+          "ap": 64.60698658067079,
+          "category_p_auroc": 34.94450579654661,
+          "category_i_auroc": 52.77777777777777,
+          "gflops": 261.07654320987655
+        },
+        "pointad_plus": {
+          "p_auroc": 54.47636839728677,
+          "aupro": 17.285619394462934,
+          "i_auroc": 88.19444444444444,
+          "ap": 90.84281731340555,
+          "category_p_auroc": 54.04278941013635,
+          "category_i_auroc": 100.0,
+          "gflops": 409.46666666666664
+        },
+        "pointad": {
+          "p_auroc": 43.175636344003685,
+          "aupro": 11.974044788670637,
+          "i_auroc": 84.02777777777779,
+          "ap": 88.17985527544351,
+          "category_p_auroc": 43.346681096681095,
+          "category_i_auroc": 100.0,
+          "gflops": 408.97283950617276
+        }
+      }
+    }
+  }
+}
