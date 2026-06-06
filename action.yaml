@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Stratified train/test procedural split; 21 train metrics and 21 test metrics across 3 methods; pointad_plus leads pointad on both slices with modest train/test gaps, and category_i_pairwise avoids prior train saturation."
+notes: "Packaged fresh-clone downloads: CLIP fetch remains public and procedural data is generated before method runs."
