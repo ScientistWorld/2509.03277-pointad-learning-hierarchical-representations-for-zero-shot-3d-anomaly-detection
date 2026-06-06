@@ -25,8 +25,8 @@ The paper proposes PointAD+ for zero-shot 3D anomaly detection. It transfers CLI
 
 The implemented reproduction follows the paper's computation at reduced scale:
 
-- frozen image encoder and fixed text-token anchors;
-- learnable object-agnostic normal/abnormal prompts;
+- frozen CLIP image and text encoders loaded from `openai/clip-vit-large-patch14`;
+- learnable object-agnostic normal/abnormal context prompts encoded by CLIP's text transformer;
 - implicit point scores from multi-view pixel features and point-pixel correspondence;
 - PointAD hybrid rendering losses: 3D global, 3D local, 2D global, and 2D local;
 - PointAD+ explicit point representation from mean aggregated implicit features plus fixed-scale local geometric saliency;
@@ -35,7 +35,7 @@ The implemented reproduction follows the paper's computation at reduced scale:
 - cross-hierarchy contrastive alignment between rendering and geometry prompts;
 - final PointAD+ score as a weighted fusion of the implicit point anomaly score and the explicit geometry score plus global rendering evidence.
 
-The standard script trains PointAD first and initializes PointAD+ rendering prompts from that PointAD checkpoint before optimizing the added explicit hierarchy. The original paper uses frozen open_clip `ViT-L/14@336px`, 9 Open3D renderings, prompt length 12, 15 epochs, batch size 4, and `k=10`. This environment keeps prompt length 12 and `k=10` but uses deterministic frozen local descriptors, 5 rendered views, 224-pixel renderings, and a procedural dataset so the benchmark can run within the available budget.
+The standard script trains PointAD first and initializes PointAD+ rendering prompts from that PointAD checkpoint before optimizing the added explicit hierarchy. The original paper uses frozen open_clip `ViT-L/14@336px`, 9 Open3D renderings, prompt length 12, 15 epochs, batch size 4, and `k=10`. This environment keeps CLIP, prompt length 12, and `k=10`, but uses the 224px ViT-L/14 CLIP checkpoint, 5 rendered views, and a procedural dataset so the benchmark can run within the available budget.
 
 ---
 
@@ -58,6 +58,12 @@ Metrics mirror the paper:
 - `trainable_params_k`: trainable parameter count in thousands, a constraint metric that captures the paper's prompt-learning efficiency claim.
 
 All accuracy metrics are percentages and higher is better. The parameter metric is lower-is-better.
+
+## Paper Numbers for Context
+
+The paper's MVTec3D-AD one-vs-rest ZS 3D results report CLIP+Rendering at AUPRO 54.4, I-AUROC 61.2, and AP 85.8; PointAD at p-AUROC 95.5, AUPRO 84.4, I-AUROC 82.0, and AP 94.2; and PointAD+ at p-AUROC 96.9, AUPRO 88.7, I-AUROC 82.5, and AP 94.8.
+
+This workspace's scored experiment uses a reduced procedural substitute dataset, so `scoring/reference.json` stores the validated procedural reference values rather than treating the full MVTec3D-AD numbers as directly comparable targets.
 
 ---
 
@@ -111,12 +117,48 @@ All accuracy metrics are percentages and higher is better. The parameter metric 
 
 </details>
 
+### Iteration 2: gpt-5.5
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 10m | **GPU**: 0.1h
+- **Jobs**: 7 total (6 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-06 06:12] - method_runs
+- Continuing-agent audit found the prior `core_claim` implementation used handcrafted frozen descriptors in place of CLIP.
+- Replaced the descriptor stand-in with frozen Hugging Face CLIP image/text encoders and CLIP text-transformer prompt encoding while preserving PointAD/PointAD+ projection, MIL losses, G-aggregation, and cross-hierarchy alignment.
+- Prepared a compact GPU smoke job to validate the corrected CLIP-based method before restoring `core_claim`.
+
+### [2026-06-06 06:25] - core_claim
+- Job `cadd6bae-12b` ran the corrected CLIP-backed PointAD/PointAD+ pipeline end to end on a compact procedural zero-shot split.
+- PointAD+ achieved p-AUROC 70.06 versus PointAD 42.68 and CLIP+Rendering 31.24, restoring the core claim for the actual CLIP-based method.
+- Submitting a larger procedural run to strengthen the result beyond smoke scale.
+
+### [2026-06-06 06:31] - core_claim
+- Job `3ea48608-81a` ran the corrected CLIP-backed pipeline on the default procedural split.
+- PointAD+ achieved p-AUROC 78.90, AUPRO 48.95, I-AUROC 86.81, and AP 89.03, outperforming both PointAD and CLIP+Rendering on all reported metrics.
+- `python validate.py --compare` passed, including eval/method separation and output-artifact checks.
+
+### [2026-06-06 00:00] - none
+- Started from a partially initialized workspace and audited the paper, implementation, scripts, scores, and validation state.
+
+### [2026-06-06 00:00] - method_runs
+- Confirmed the PointAD/PointAD+ pipeline runs end-to-end through `scripts/reproduce.sh`: procedural 3D-AD data generation, rendering baseline, PointAD training/prediction, PointAD+ training/prediction, and standalone evaluation.
+
+### [2026-06-06 00:00] - core_claim
+- Reproduced the central scaled claim on `procedural_one_vs_rest_zs_3d`: PointAD+ improves point-level anomaly localization over both the rendering baseline and PointAD.
+- Current scores: CLIP+Rendering p-AUROC 48.51 / AUPRO 16.03, PointAD p-AUROC 51.79 / AUPRO 19.08, PointAD+ p-AUROC 69.24 / AUPRO 34.11.
+- The evaluator also records the trainable prompt-parameter constraint (`trainable_params_k`) and does not import from `method/`.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `core_claim`.

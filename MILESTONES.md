@@ -31,4 +31,4 @@
 - The evaluator also records the trainable prompt-parameter constraint (`trainable_params_k`) and does not import from `method/`.
 
 ## Stop Justification
-- Completed at `core_claim`. The corrected reproduction implements the paper's CLIP-backed PointAD/PointAD+ computation at reduced scale and demonstrates the central claim on the default reusable procedural zero-shot 3D anomaly benchmark. Higher milestones would require adding additional public benchmark datasets or another independent experiment axis.
+- Completed at milestone `core_claim`.
