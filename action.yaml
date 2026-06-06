@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
+action: done
 milestone: core_claim
-notes: "Core claim reached on corrected 8+8 epoch run; try paper's 15+15 epoch setting at reduced scale to improve secondary AUPRO/AP metrics."
+notes: "Corrected 15+15 epoch run passed validation and supports the core claim: PointAD+ improves all benefit metrics over PointAD with essentially unchanged scaled GFLOPs on the procedural one-vs-rest ZS 3D task."

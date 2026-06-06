@@ -6,4 +6,4 @@
 
 The included comparison set covers a fixed-prompt rendering baseline, the rendering prompt-learning method, and the hierarchical method. Future agents can add methods by writing prediction JSONL files with the same fields and calling `scripts/evaluate.sh`.
 
-Current corrected result from job `8a1eeeb4-a38`: the hierarchical method improves the primary point-level AUROC over both included comparisons with essentially unchanged scaled GFLOPs versus the rendering prompt-learning method. Region overlap and average precision remain slightly lower than the rendering prompt-learning method, so this experiment currently supports the core claim but not broader secondary claims.
+Current corrected result from job `b64a45f7-913`: the hierarchical method improves point-level AUROC, region overlap, image-level AUROC, and average precision over both included comparisons with essentially unchanged scaled GFLOPs versus the rendering prompt-learning method. This experiment supports the paper's central benefit-plus-compute claim on the reduced procedural substitute, but it is still only one setting rather than the paper's full benchmark matrix.

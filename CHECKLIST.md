@@ -25,3 +25,4 @@
 - [x] Package final action and progress notes.
 - [x] Audit continuation issue: replace handcrafted descriptor stand-in with frozen CLIP.
 - [x] Validate corrected CLIP-backed PointAD+ on default procedural split.
+- [x] Run corrected 15-epoch PointAD/PointAD+ setting and update final scores.

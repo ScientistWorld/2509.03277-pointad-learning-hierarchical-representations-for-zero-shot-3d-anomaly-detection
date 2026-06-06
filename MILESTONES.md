@@ -13,3 +13,8 @@
 - Job `8a1eeeb4-a38` ran the corrected CLIP-backed reproduction end-to-end and passed `python validate.py --compare`.
 - PointAD+ improved the primary p-AUROC metric over PointAD on the procedural one-vs-rest zero-shot 3D task: 47.14 vs. 44.82, and improved over fixed-prompt CLIP+Rendering at 36.54.
 - The compute constraint remained essentially unchanged versus PointAD at the reduced scale: 409.47 GFLOPs vs. 408.97 GFLOPs.
+
+### [2026-06-06 07:00] - core_claim
+- Job `b64a45f7-913` reran the corrected pipeline with 15 PointAD epochs followed by 15 PointAD+ epochs and passed `python validate.py --compare`.
+- PointAD+ improved all scored benefit metrics over PointAD on the procedural one-vs-rest task: p-AUROC 51.75 vs. 42.84, AUPRO 15.43 vs. 12.57, I-AUROC 85.07 vs. 82.12, and AP 87.66 vs. 85.69.
+- The compute constraint remained essentially unchanged versus PointAD at the reduced scale: 409.47 GFLOPs vs. 408.97 GFLOPs.
