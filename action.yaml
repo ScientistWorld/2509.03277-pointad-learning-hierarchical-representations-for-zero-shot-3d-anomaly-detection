@@ -3,6 +3,6 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
-test: false
-milestone: method_runs
-notes: "Continuation audit confirmed corrected code but no new corrected scores; run PointAD+ without handcrafted geometry saliency using fixed-prompt CLIP baseline, visibility-aware projection, and paper-reference/GFLOPs scoring."
+test: true
+milestone: core_claim
+notes: "Core claim reached on corrected 8+8 epoch run; try paper's 15+15 epoch setting at reduced scale to improve secondary AUPRO/AP metrics."

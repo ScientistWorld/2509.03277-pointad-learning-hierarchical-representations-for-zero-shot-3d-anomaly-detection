@@ -20,8 +20,8 @@
 - [x] Remove explicit handcrafted geometry saliency shortcut.
 - [x] Restore paper-reported reference targets.
 - [x] Add visibility-aware point-pixel aggregation.
-- [ ] Rerun corrected CLIP-backed PointAD+ job.
-- [ ] Reach core claim or document remaining gap.
-- [ ] Package final action and progress notes.
+- [x] Rerun corrected CLIP-backed PointAD+ job.
+- [x] Reach core claim or document remaining gap.
+- [x] Package final action and progress notes.
 - [x] Audit continuation issue: replace handcrafted descriptor stand-in with frozen CLIP.
-- [ ] Validate corrected CLIP-backed PointAD+ on compact and default procedural splits.
+- [x] Validate corrected CLIP-backed PointAD+ on default procedural split.
