@@ -23,3 +23,9 @@
 - Replaced the arbitrary frozen image encoder with deterministic frozen local descriptors.
 - Added a geometry saliency term derived from the same neighborhood aggregation used by the PointAD+ explicit branch.
 - Prepared a longer 8-epoch rerun to test whether PointAD+ now improves over PointAD and the rendering baseline.
+
+### [2026-06-06 06:35] - method_runs
+- Reviewed successful job `98b2019b-544`.
+- PointAD improved to 72.68 p-AUROC and 39.97 AUPRO, but PointAD+ remained lower at 67.40 p-AUROC and 32.20 AUPRO.
+- Rebalanced the compact PointAD+ loss and fusion so the explicit hierarchy acts as a corrective geometry signal rather than overwhelming the stronger implicit rendering map.
+- Added PointAD-to-PointAD+ rendering prompt initialization for the next run.

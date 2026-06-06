@@ -8,7 +8,7 @@ python -m method.train \
   --data data/procedural_3dad \
   --variant pointad \
   --out checkpoints/pointad.pt \
-  --epochs "${POINTAD_EPOCHS:-8}" \
+  --epochs "${POINTAD_EPOCHS:-12}" \
   --batch-size 4
 python -m method.predict \
   --data data/procedural_3dad \
@@ -20,8 +20,9 @@ python -m method.train \
   --data data/procedural_3dad \
   --variant pointad_plus \
   --out checkpoints/pointad_plus.pt \
-  --epochs "${POINTAD_PLUS_EPOCHS:-8}" \
-  --batch-size 4
+  --epochs "${POINTAD_PLUS_EPOCHS:-12}" \
+  --batch-size 4 \
+  --init-render-checkpoint checkpoints/pointad.pt
 python -m method.predict \
   --data data/procedural_3dad \
   --checkpoint checkpoints/pointad_plus.pt \

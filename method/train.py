@@ -22,6 +22,13 @@ def train(args: argparse.Namespace) -> None:
     loader = DataLoader(ds, batch_size=args.batch_size, shuffle=True, num_workers=0, collate_fn=collate_samples)
     cfg = ModelConfig(image_size=args.image_size, neighbors=args.neighbors)
     model = PointADPlus(cfg, pointad_only=args.variant == "pointad").to(device)
+    if args.init_render_checkpoint and args.variant == "pointad_plus":
+        init = torch.load(args.init_render_checkpoint, map_location=device)
+        state = init["model"]
+        with torch.no_grad():
+            model.prompts.render_normal.copy_(state["prompts.render_normal"])
+            model.prompts.render_abnormal.copy_(state["prompts.render_abnormal"])
+        print(f"initialized PointAD+ rendering prompts from {args.init_render_checkpoint}")
     opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=args.lr)
     history = []
     for epoch in range(args.epochs):
@@ -54,6 +61,7 @@ def main() -> None:
     parser.add_argument("--image-size", type=int, default=224)
     parser.add_argument("--seed", type=int, default=11)
     parser.add_argument("--cpu", action="store_true")
+    parser.add_argument("--init-render-checkpoint", default="")
     train(parser.parse_args())
 
 

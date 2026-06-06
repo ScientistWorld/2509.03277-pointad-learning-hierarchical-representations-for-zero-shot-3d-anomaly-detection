@@ -199,7 +199,7 @@ class PointADPlus(nn.Module):
         if self.pointad_only:
             point_score = implicit_score
         else:
-            point_score = 0.5 * implicit_score + 0.5 * geo_score
+            point_score = 0.8 * implicit_score + 0.2 * geo_score
         global_logits = similarity_logits(global_feat.reshape(b * k, -1), render_text).reshape(b, k, 2).softmax(dim=-1).mean(dim=1)
         image_score = 0.5 * global_logits[:, 1] + 0.5 * point_score.max(dim=1).values
         return {
@@ -234,22 +234,25 @@ class PointADPlus(nn.Module):
         pixel_loss = focal_loss(pix_logits, pix_target) + dice_loss(out["pixel_logits"][:, :, 1], pix_target_grid)
         loss = global_loss + implicit_loss + pixel_loss
         geo_loss = torch.tensor(0.0, device=y_pts.device)
+        fused_loss = torch.tensor(0.0, device=y_pts.device)
         contrast = torch.tensor(0.0, device=y_pts.device)
         if not self.pointad_only:
             geo_loss = dice_loss(out["geo_score"], y_pts)
+            fused_loss = dice_loss(out["point_score"], y_pts)
             rt, gt = out["render_text"], out["geo_text"]
             aa = torch.exp(F.cosine_similarity(gt[1], rt[1], dim=0))
             an = torch.exp(F.cosine_similarity(gt[1], rt[0], dim=0))
             nn = torch.exp(F.cosine_similarity(gt[0], rt[0], dim=0))
             na = torch.exp(F.cosine_similarity(gt[0], rt[1], dim=0))
             contrast = -torch.log(aa / (aa + an)) - torch.log(nn / (nn + na)) - torch.log(aa / (aa + na)) - torch.log(nn / (nn + an))
-            loss = loss + geo_loss + contrast
+            loss = loss + 0.5 * geo_loss + fused_loss + 0.1 * contrast
         parts = {
             "loss": float(loss.detach().cpu()),
             "global": float(global_loss.detach().cpu()),
             "implicit": float(implicit_loss.detach().cpu()),
             "pixel": float(pixel_loss.detach().cpu()),
             "geo": float(geo_loss.detach().cpu()),
+            "fused": float(fused_loss.detach().cpu()),
             "contrast": float(contrast.detach().cpu()),
         }
         return loss, parts

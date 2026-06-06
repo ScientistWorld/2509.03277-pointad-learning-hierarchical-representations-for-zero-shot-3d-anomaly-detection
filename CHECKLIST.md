@@ -12,5 +12,8 @@
 - [x] Run successful end-to-end compute job.
 - [x] Analyze scores and update milestone.
 - [x] Strengthen scaled frozen descriptors and explicit geometry branch.
-- [ ] Rerun after method improvements.
+- [x] Rerun after method improvements.
+- [x] Diagnose PointAD+ underperforming PointAD after descriptor improvement.
+- [x] Rebalance PointAD+ fused score and loss weights.
+- [ ] Rerun after PointAD+ objective rebalance.
 - [ ] Reach core claim or document remaining gap.
