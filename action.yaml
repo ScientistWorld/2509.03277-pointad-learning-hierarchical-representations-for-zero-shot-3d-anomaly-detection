@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run corrected PointAD+ reproduction without handcrafted geometry saliency, with fixed-prompt CLIP baseline, visibility-aware point projection, and paper-reference/GFLOPs scoring."
+notes: "Continuation audit confirmed corrected code but no new corrected scores; run PointAD+ without handcrafted geometry saliency using fixed-prompt CLIP baseline, visibility-aware projection, and paper-reference/GFLOPs scoring."
