@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: method_runs
-notes: "Rerun after rebalancing PointAD+ fused/geometry losses and warm-starting rendering prompts from PointAD; trains both variants for 12 epochs, predicts, scores, and validates."
+notes: "Rerun on regenerated geometry-only procedural defects after removing anomaly-color leakage and calibrating explicit geometry saliency; trains both variants for 12 epochs, predicts, scores, and validates."

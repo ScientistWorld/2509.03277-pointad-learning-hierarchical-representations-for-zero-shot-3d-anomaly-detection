@@ -29,3 +29,9 @@
 - PointAD improved to 72.68 p-AUROC and 39.97 AUPRO, but PointAD+ remained lower at 67.40 p-AUROC and 32.20 AUPRO.
 - Rebalanced the compact PointAD+ loss and fusion so the explicit hierarchy acts as a corrective geometry signal rather than overwhelming the stronger implicit rendering map.
 - Added PointAD-to-PointAD+ rendering prompt initialization for the next run.
+
+### [2026-06-06 06:50] - method_runs
+- Reviewed successful job `c1d5bf25-a6a`.
+- Warm-started PointAD+ narrowed the point-level gap but still lagged PointAD: 72.35 p-AUROC versus 73.42 p-AUROC.
+- Removed synthetic red anomaly coloring from the procedural renderings and strengthened geometric defects so the substitute benchmark tests 3D anomaly localization rather than colored label leakage.
+- Replaced per-sample geometry min/max normalization with fixed-scale saliency calibration to reduce false positives on normal point clouds.

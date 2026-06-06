@@ -15,5 +15,8 @@
 - [x] Rerun after method improvements.
 - [x] Diagnose PointAD+ underperforming PointAD after descriptor improvement.
 - [x] Rebalance PointAD+ fused score and loss weights.
-- [ ] Rerun after PointAD+ objective rebalance.
+- [x] Rerun after PointAD+ objective rebalance.
+- [x] Remove synthetic anomaly-color shortcut from procedural data.
+- [x] Calibrate explicit geometry saliency without per-sample max normalization.
+- [ ] Rerun on geometry-only procedural defects.
 - [ ] Reach core claim or document remaining gap.

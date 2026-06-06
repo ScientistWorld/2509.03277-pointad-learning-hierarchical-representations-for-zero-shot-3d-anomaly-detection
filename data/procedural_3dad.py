@@ -74,21 +74,21 @@ def _inject_anomaly(points: np.ndarray, rng: np.random.Generator) -> tuple[np.nd
     pts = points.copy()
     direction = rng.normal(size=3)
     direction /= np.linalg.norm(direction) + 1e-8
-    center_idx = int(np.argmax(pts @ direction))
+    center_idx = int(rng.integers(0, len(pts)))
     center = pts[center_idx]
     dist = np.linalg.norm(pts - center, axis=1)
-    radius = np.quantile(dist, 0.09)
+    radius = np.quantile(dist, 0.075)
     mask = dist <= radius
     mode = rng.choice(["dent", "bump", "scar"])
     if mode == "dent":
-        pts[mask] -= 0.28 * direction
+        pts[mask] -= 0.42 * direction
     elif mode == "bump":
-        pts[mask] += 0.28 * direction
+        pts[mask] += 0.42 * direction
     else:
         tangent = rng.normal(size=3)
         tangent -= tangent.dot(direction) * direction
         tangent /= np.linalg.norm(tangent) + 1e-8
-        pts[mask] += (rng.uniform(-0.22, 0.22, size=(mask.sum(), 1)) * tangent).astype(np.float32)
+        pts[mask] += (rng.uniform(-0.38, 0.38, size=(mask.sum(), 1)) * tangent).astype(np.float32)
     pts += 0.005 * rng.normal(size=pts.shape)
     return pts.astype(np.float32), mask.astype(np.uint8)
 
@@ -128,9 +128,6 @@ def _render_views(points: np.ndarray, labels: np.ndarray, image_size: int, views
         images[k, 2][visible] = 0.55
         anomaly_pixels = visible & (labels[np.maximum(owner, 0)] > 0)
         masks[k, anomaly_pixels] = 1
-        images[k, 0][anomaly_pixels] = 1.0
-        images[k, 1][anomaly_pixels] *= 0.20
-        images[k, 2][anomaly_pixels] *= 0.20
     return images, masks, uvz
 
 

@@ -8,7 +8,7 @@ The implemented reproduction follows the paper's computation at reduced scale:
 - learnable object-agnostic normal/abnormal prompts;
 - implicit point scores from multi-view pixel features and point-pixel correspondence;
 - PointAD hybrid rendering losses: 3D global, 3D local, 2D global, and 2D local;
-- PointAD+ explicit point representation from mean aggregated implicit features plus local geometric saliency;
+- PointAD+ explicit point representation from mean aggregated implicit features plus fixed-scale local geometric saliency;
 - G-aggregation with k-nearest 3D neighbors, Gaussian weights, and `alpha=0.5`;
 - geometry prompt alignment loss;
 - cross-hierarchy contrastive alignment between rendering and geometry prompts;

@@ -176,10 +176,8 @@ class PointADPlus(nn.Module):
         cov = torch.einsum("bnk,bnki,bnkj->bnij", weights, centered, centered)
         evals = torch.linalg.eigvalsh(cov).clamp_min(0.0)
         curvature = evals[..., 0] / (evals.sum(dim=-1) + 1e-8)
-        raw = 0.45 * residual + 0.55 * curvature
-        lo = raw.amin(dim=1, keepdim=True)
-        hi = raw.amax(dim=1, keepdim=True)
-        return (raw - lo) / (hi - lo + 1e-8)
+        raw = 5.0 * residual + 8.0 * curvature
+        return torch.sigmoid(10.0 * (raw - 0.32))
 
     def forward(self, batch: dict[str, torch.Tensor]) -> dict[str, torch.Tensor]:
         images = batch["images"]
@@ -199,7 +197,7 @@ class PointADPlus(nn.Module):
         if self.pointad_only:
             point_score = implicit_score
         else:
-            point_score = 0.8 * implicit_score + 0.2 * geo_score
+            point_score = 0.5 * implicit_score + 0.5 * geo_score
         global_logits = similarity_logits(global_feat.reshape(b * k, -1), render_text).reshape(b, k, 2).softmax(dim=-1).mean(dim=1)
         image_score = 0.5 * global_logits[:, 1] + 0.5 * point_score.max(dim=1).values
         return {
