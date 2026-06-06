@@ -22,3 +22,8 @@
 ### [2026-06-06 07:07] - core_claim
 - Fixed the scoring contract after validation rejected comparing procedural p-AUROC directly to the paper's full MVTec3D-AD p-AUROC.
 - The machine-readable primary metric is now I-AUROC, which stays comparable between the paper reference and this reduced procedural substitute; p-AUROC and AUPRO remain scored secondary localization metrics.
+
+### [2026-06-06 07:34] - core_claim
+- Final verification completed after CPU job `5ec790ed-fac` regenerated canonical, train, and test score artifacts.
+- `python validate.py --compare` passed, including import separation, method-output evaluation, train/test independence, and method-key consistency checks.
+- Documentation was cleaned so problem/evaluation context stays method-agnostic for from-scratch scientist agents.

@@ -1,9 +1,6 @@
-# Regenerate canonical scoring after evaluator packaging fixes.
-# Once submitted, STOP immediately.
-# Do NOT sleep, poll, or wait. The system reads this file
-# only after your turn ends.
-action: submit
+# Final verification complete.
+action: done
 gpus: 0
-test: true
+test: false
 milestone: core_claim
-notes: "CPU test job to regenerate scores.json with category-balanced metrics, refresh train/test score slices, and run validate.py --compare."
+notes: "Final verification passed at core_claim; CPU scoring refresh completed and validation passed."
