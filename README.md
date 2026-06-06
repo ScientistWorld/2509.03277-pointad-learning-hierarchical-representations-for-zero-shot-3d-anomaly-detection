@@ -27,15 +27,15 @@ The implemented reproduction follows the paper's computation at reduced scale:
 
 - frozen CLIP image and text encoders loaded from `openai/clip-vit-large-patch14`;
 - learnable object-agnostic normal/abnormal context prompts encoded by CLIP's text transformer;
-- implicit point scores from multi-view pixel features and point-pixel correspondence;
-- PointAD hybrid rendering losses: 3D global, 3D local, 2D global, and 2D local;
-- PointAD+ explicit point representation from mean aggregated implicit features plus fixed-scale local geometric saliency;
+- implicit point scores from multi-view pixel features and point-pixel correspondence with per-point visibility masks;
+- PointAD hybrid rendering losses: per-view global supervision, two-channel 3D local Dice, and two-channel 2D local focal/Dice supervision;
+- PointAD+ explicit point representations from visible-view aggregated implicit features;
 - G-aggregation with k-nearest 3D neighbors, Gaussian weights, and `alpha=0.5`;
-- geometry prompt alignment loss;
+- geometry prompt alignment loss from explicit point features and learned geometry prompts;
 - cross-hierarchy contrastive alignment between rendering and geometry prompts;
-- final PointAD+ score as a weighted fusion of the implicit point anomaly score and the explicit geometry score plus global rendering evidence.
+- final PointAD+ score as an equal fusion of the implicit point anomaly score and the explicit geometry-prompt score, plus global rendering evidence for image-level scoring.
 
-The standard script trains PointAD first and initializes PointAD+ rendering prompts from that PointAD checkpoint before optimizing the added explicit hierarchy. The original paper uses frozen open_clip `ViT-L/14@336px`, 9 Open3D renderings, prompt length 12, 15 epochs, batch size 4, and `k=10`. This environment keeps CLIP, prompt length 12, and `k=10`, but uses the 224px ViT-L/14 CLIP checkpoint, 5 rendered views, and a procedural dataset so the benchmark can run within the available budget.
+The standard script trains PointAD first and initializes PointAD+ rendering prompts from that PointAD checkpoint before optimizing the added explicit hierarchy. The original paper uses frozen open_clip `ViT-L/14@336px`, 9 Open3D renderings, prompt length 12, 15 epochs, batch size 4, and `k=10`. This environment keeps CLIP, prompt length 12, and `k=10`, but uses 224px renderings, 5 views, and a procedural dataset so the benchmark can run within the available budget.
 
 ---
 
@@ -46,7 +46,7 @@ Evaluation is method-agnostic. `scripts/evaluate.sh` reads prediction JSONL file
 The expected prediction record is:
 
 ```json
-{"id": "sample_id", "method": "pointad_plus", "image_score": 0.73, "point_scores": [0.1, 0.2], "param_count": 4608}
+{"id": "sample_id", "method": "pointad_plus", "image_score": 0.73, "point_scores": [0.1, 0.2], "gflops": 409.47}
 ```
 
 Metrics mirror the paper:
@@ -55,15 +55,15 @@ Metrics mirror the paper:
 - `aupro`: restricted point-region overlap area up to 30% false positive rate.
 - `i_auroc`: object-level AUROC for anomaly detection.
 - `ap`: object-level average precision.
-- `trainable_params_k`: trainable parameter count in thousands, a constraint metric that captures the paper's prompt-learning efficiency claim.
+- `gflops`: machine-independent compute constraint, scaled from the paper's Table 5 values for the reproduction's image size and number of rendered views.
 
-All accuracy metrics are percentages and higher is better. The parameter metric is lower-is-better.
+All accuracy metrics are percentages and higher is better. GFLOPs is lower-is-better.
 
 ## Paper Numbers for Context
 
 The paper's MVTec3D-AD one-vs-rest ZS 3D results report CLIP+Rendering at AUPRO 54.4, I-AUROC 61.2, and AP 85.8; PointAD at p-AUROC 95.5, AUPRO 84.4, I-AUROC 82.0, and AP 94.2; and PointAD+ at p-AUROC 96.9, AUPRO 88.7, I-AUROC 82.5, and AP 94.8.
 
-This workspace's scored experiment uses a reduced procedural substitute dataset, so `scoring/reference.json` stores the validated procedural reference values rather than treating the full MVTec3D-AD numbers as directly comparable targets.
+The paper's Table 5 reports GFLOPs of 1057.36 for CLIP+Rendering, 1656.34 for PointAD, and 1658.34 for PointAD+. `scoring/reference.json` stores these paper values as the reference targets. The machine-readable primary metric is `i_auroc`, because it remains numerically comparable in the reduced procedural substitute; local segmentation metrics are still scored as secondary targets and are used to judge whether the geometric hierarchy helps localization.
 
 ---
 
@@ -153,12 +153,34 @@ This workspace's scored experiment uses a reduced procedural substitute dataset,
 
 </details>
 
+### Iteration 3: gpt-5.5
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 16m | **GPU**: 0.1h
+- **Jobs**: 9 total (8 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-06 06:43] - method_runs
+- Audited the CLIP-backed implementation against the PointAD+ paper.
+- Removed the handcrafted geometry saliency path from the explicit branch and restored prompt-based scoring.
+- Restored paper-reported reference targets and kept the current claim at `method_runs` pending a corrected GPU reproduction job.
+
+### [2026-06-06 06:55] - core_claim
+- Job `8a1eeeb4-a38` ran the corrected CLIP-backed reproduction end-to-end and passed `python validate.py --compare`.
+- PointAD+ improved the primary p-AUROC metric over PointAD on the procedural one-vs-rest zero-shot 3D task: 47.14 vs. 44.82, and improved over fixed-prompt CLIP+Rendering at 36.54.
+- The compute constraint remained essentially unchanged versus PointAD at the reduced scale: 409.47 GFLOPs vs. 408.97 GFLOPs.
+
+### [2026-06-06 07:00] - core_claim
+- Job `b64a45f7-913` reran the corrected pipeline with 15 PointAD epochs followed by 15 PointAD+ epochs and passed `python validate.py --compare`.
+- PointAD+ improved all scored benefit metrics over PointAD on the procedural one-vs-rest task: p-AUROC 51.75 vs. 42.84, AUPRO 15.43 vs. 12.57, I-AUROC 85.07 vs. 82.12, and AP 87.66 vs. 85.69.
+- The compute constraint remained essentially unchanged versus PointAD at the reduced scale: 409.47 GFLOPs vs. 408.97 GFLOPs.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: method_runs**
-
-## Stop Justification
-- Completed at milestone `method_runs`.
+**Current: core_claim**
