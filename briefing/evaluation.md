@@ -14,10 +14,12 @@ Metrics mirror the paper:
 - `aupro`: restricted point-region overlap area up to 30% false positive rate.
 - `i_auroc`: object-level AUROC for anomaly detection.
 - `ap`: object-level average precision.
-- `gflops`: machine-independent compute constraint, scaled from the paper's Table 5 values for the reproduction's image size and number of rendered views.
+- `category_p_auroc`: mean per-category point-level AUROC, used to penalize methods that localize defects on only one held-out object type.
+- `category_i_pairwise`: mean per-category anomalous-versus-normal score separation after split-level normalization.
+- `gflops`: machine-independent compute constraint reported by each prediction artifact.
 
-All accuracy metrics are percentages and higher is better. GFLOPs is lower-is-better.
+All detection/localization metrics are percentages and higher is better. GFLOPs is lower-is-better.
 
 ## Reference Values
 
-`scoring/reference.json` stores the paper-reported one-vs-rest 3D anomaly detection values and machine-independent compute costs. This workspace evaluates the same scientific quantities on a reduced procedural substitute. The machine-readable primary metric is `i_auroc`, because it remains numerically comparable under the reduced data scale; local segmentation metrics are still scored as secondary targets.
+`scoring/reference.json` stores the paper-reported one-vs-rest 3D anomaly detection values and machine-independent compute costs. This workspace evaluates the same scientific quantities on a reduced procedural substitute. The machine-readable primary metric is `i_auroc`, because it remains numerically comparable under the reduced data scale; local segmentation metrics and category-balanced metrics are still scored as secondary targets.

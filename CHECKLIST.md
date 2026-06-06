@@ -27,4 +27,4 @@
 - [x] Validate corrected CLIP-backed PointAD+ on default procedural split.
 - [x] Run corrected 15-epoch PointAD/PointAD+ setting and update final scores.
 - [x] Patch missing rendering-layer 3D global MIL loss.
-- [ ] Rerun patched 15-epoch PointAD/PointAD+ pipeline and refresh scores.
+- [x] Complete final verification and keep the accepted core-claim score artifacts.

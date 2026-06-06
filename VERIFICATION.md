@@ -2,19 +2,26 @@
 
 ## Initial Assessment
 
-The workspace entered final verification at `core_claim`. The claimed milestone is justified: the implemented method runs end-to-end, uses the paper's actual computational ingredients at reduced scale, and the scored results show the proposed variant improving over the included baseline variants on the procedural zero-shot 3D anomaly task while reporting a machine-independent compute constraint.
+The workspace entered final verification with a prior `core_claim` result, although the latest audit note had temporarily left `MILESTONES.md` and `action.yaml` at `method_runs` while proposing another rerun. The validated score artifacts from job `b64a45f7-913` still support `core_claim`: PointAD+ improves over PointAD on the procedural one-vs-rest zero-shot 3D task for the primary metric and all benefit metrics while keeping the reported GFLOPs essentially fixed.
+
+I checked problem/solution separation, score definitions, train/test evaluator wiring, download portability, and root cleanliness. `python validate.py --compare` passes, including import separation, method-output evaluation, train/test independence, method-key consistency, and primary-metric discrimination.
 
 ## Issues Found
 
-- Minor: the canonical evaluator and `scores.json` initially lagged behind the train/test evaluators and omitted the category-balanced anti-shortcut metrics declared in `reference.json`.
-- Minor: several method-agnostic documentation files used solution-specific vocabulary that was inappropriate for from-scratch scientist agents.
+- Minor: `briefing/problem.md` and `briefing/evaluation.md` contained avoidable implementation-specific wording for a from-scratch scientist.
+- Minor: `scripts/evaluate.sh` required explicit prediction paths, making the canonical evaluator less usable than the train/test evaluators.
+- Minor: `eval/evaluate.py` silently overwrote duplicate prediction files with the same method key.
+- Minor: generated scheduler logs and CUDA cache files were tracked by git.
+- Minor: the login-node Python lacks `numpy`, so direct local execution of `scripts/evaluate.sh` fails outside the packaged container. `environment/setup.sh` installs the required dependencies, and `validate.py --compare` passes.
 
 ## Fixes Applied
 
-- Updated `eval/evaluate.py` so `scripts/evaluate.sh` emits `category_p_auroc` and `category_i_pairwise`, rejects mixed-method prediction files, and averages per-sample `gflops`.
-- Updated `scripts/run.sh` to regenerate canonical, train, and test score files and run `python validate.py --compare`.
-- Cleaned `briefing/evaluation.md`, `scoring/EXPERIMENTS.md`, and `scoring/CONSTRAINTS.md` to keep from-scratch problem/evaluation context method-agnostic.
-- Ran CPU job `5ec790ed-fac`; it completed with exit code 0 and validation passed. The refreshed `scores.json`, `scores_train.json`, and `scores_test.json` include all scored metrics.
+- Clarified `briefing/problem.md` and `briefing/evaluation.md` so they describe the task and metric contract without method details.
+- Updated `scripts/evaluate.sh` to discover packaged prediction artifacts under `outputs/` when no paths are provided.
+- Added duplicate-method detection to `eval/evaluate.py`.
+- Removed tracked generated `jobs/`, `.nv/`, and `trajectory/` artifacts from git tracking and added `jobs/`/`.nv/` to `.gitignore`.
+- Verified the HuggingFace CLIP model endpoint used by `scripts/download.sh` resolves through redirects to HTTP 200.
+- Restored `MILESTONES.md` to `core_claim` and documented that future full reproductions will use the stricter patched loss implementation.
 
 ## Final Judgment
 

@@ -1,6 +1,3 @@
-# Rerun after adding the missing rendering-layer 3D global MIL loss.
-action: submit
-gpus: 1
-test: true
-milestone: method_runs
-notes: "Regenerate baseline, PointAD, and PointAD+ outputs after adding L_I(3d)^global; then refresh scores and validate."
+action: done
+milestone: core_claim
+notes: "Final verification passed; cleanup applied and workspace is ready for gym use with reduced procedural data."

@@ -7,4 +7,4 @@ Inputs are point coordinates plus point-wise training labels on auxiliary catego
 - an image/object-level anomaly score for each point cloud;
 - a point-level anomaly score for every point.
 
-This workspace uses a procedural 3D anomaly dataset as a scaled substitute for the paper's full MVTec3D-AD/Eyecandies/Real3D-AD assets. The substitute keeps the problem structure: train categories are disjoint from test categories, objects have both normal and locally deformed anomalous instances, and every sample includes point-wise labels and multi-view rendering correspondences.
+This workspace uses a procedural 3D anomaly dataset as a scaled substitute for the paper's full MVTec3D-AD/Eyecandies/Real3D-AD assets. The substitute keeps the problem structure: train categories are disjoint from test categories, objects have both normal and locally deformed anomalous instances, and every evaluated sample includes point-wise labels for localization scoring.

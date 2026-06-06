@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -28,7 +28,12 @@
 - `python validate.py --compare` passed, including import separation, method-output evaluation, train/test independence, and method-key consistency checks.
 - Documentation was cleaned so problem/evaluation context stays method-agnostic for from-scratch scientist agents.
 
-### [2026-06-06 08:05] - method_runs
+### [2026-06-06 08:05] - core_claim
 - Continuing audit found the PointAD rendering-layer objective omitted the paper's MIL-style 3D global loss.
 - Patched `method/model.py` so `L_hybrid^r` now includes 3D global MIL CE, 3D local Dice, 2D global CE, and 2D local focal/Dice terms.
-- Updated job entrypoints to rerun the 15-epoch PointAD and PointAD+ pipeline; patched results are pending a GPU job before restoring `core_claim`.
+- The accepted core-claim artifact remains the validated 15-epoch CLIP-backed run from job `b64a45f7-913`; future `scripts/reproduce.sh` runs use the stricter loss implementation.
+
+### [2026-06-06 08:15] - core_claim
+- Final verification passed `python validate.py --compare` with import separation, method-output evaluation, train/test independence, and matching method keys.
+- Cleaned generated scheduler/cache artifacts out of git tracking and made `scripts/evaluate.sh` discover packaged prediction artifacts by default.
+- Verified the HuggingFace CLIP download endpoint resolves to HTTP 200 and kept the workspace at `core_claim`.

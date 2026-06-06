@@ -67,6 +67,8 @@ docker_*.tar.xz
 **/*.tar.xz
 
 # Swarm/worker artifacts
+jobs/
+.nv/
 trajectory/
 .empty_*/
 outputs/

@@ -120,6 +120,8 @@ def main() -> None:
     results: dict[str, dict[str, float]] = {}
     for pred in args.predictions:
         method, metrics = evaluate_prediction_file(Path(args.data), Path(pred))
+        if method in results:
+            raise ValueError(f"duplicate predictions for method '{method}'")
         results[method] = metrics
     scores = {
         "experiments": {
