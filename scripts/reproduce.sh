@@ -1,24 +1,18 @@
 #!/bin/bash
-# Reproduce the paper's results end-to-end.
-#
-# This script runs inside the compute container and should call
-# scripts/baseline.sh and scripts/method.sh to run baselines and
-# the paper's method, each of which calls scripts/evaluate.sh.
-#
-# Assumes:
-#   - Container is built (environment/container.sif)
-#   - Data and models are downloaded (via scripts/download.sh)
-#   - Working directory is /home/user
-#
-# This is the "gold standard" reproduction — 
-# You do not need to run this, but keep this in good shape
-# so other agents can easily run a full loop of reproduction and get the paper's numbers.
-
-set -e
+set -euo pipefail
 
 cd /home/user
+python -m data.procedural_3dad \
+  --out data/procedural_3dad \
+  --train-per-category "${TRAIN_PER_CATEGORY:-24}" \
+  --test-per-category "${TEST_PER_CATEGORY:-24}" \
+  --points "${POINTS_PER_CLOUD:-1400}" \
+  --image-size 224 \
+  --views 5
 
-# TODO: implement full reproduction pipeline
-# e.g.:
-#   bash scripts/baseline.sh
-#   bash scripts/method.sh
+scripts/baseline.sh
+scripts/method.sh
+scripts/evaluate.sh \
+  outputs/clip_rendering_predictions.jsonl \
+  outputs/pointad_predictions.jsonl \
+  outputs/pointad_plus_predictions.jsonl

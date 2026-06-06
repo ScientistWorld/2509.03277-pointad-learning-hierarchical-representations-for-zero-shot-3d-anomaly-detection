@@ -1,14 +1,29 @@
 #!/bin/bash
-# Run the paper's proposed method.
-#
-# This script trains/runs the paper's method using code in method/.
-#
-# Usage:
-#   bash scripts/method.sh
-
-set -e
+set -euo pipefail
 
 cd /home/user
+mkdir -p checkpoints outputs
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+python -m method.train \
+  --data data/procedural_3dad \
+  --variant pointad \
+  --out checkpoints/pointad.pt \
+  --epochs "${POINTAD_EPOCHS:-6}" \
+  --batch-size 4
+python -m method.predict \
+  --data data/procedural_3dad \
+  --checkpoint checkpoints/pointad.pt \
+  --out outputs/pointad_predictions.jsonl \
+  --batch-size 4
+
+python -m method.train \
+  --data data/procedural_3dad \
+  --variant pointad_plus \
+  --out checkpoints/pointad_plus.pt \
+  --epochs "${POINTAD_PLUS_EPOCHS:-6}" \
+  --batch-size 4
+python -m method.predict \
+  --data data/procedural_3dad \
+  --checkpoint checkpoints/pointad_plus.pt \
+  --out outputs/pointad_plus_predictions.jsonl \
+  --batch-size 4

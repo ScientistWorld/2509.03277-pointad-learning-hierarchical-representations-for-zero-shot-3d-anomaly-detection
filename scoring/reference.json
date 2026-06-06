@@ -1,0 +1,41 @@
+{
+  "experiments": {
+    "procedural_one_vs_rest_zs_3d": {
+      "description": "Scaled one-vs-rest zero-shot 3D anomaly detection. Paper reference values are from MVTec3D-AD Table 1 and Table 5; this workspace evaluates the same metrics on a procedural substitute dataset.",
+      "weight": 1.0,
+      "primary_metric": "p_auroc",
+      "metrics": {
+        "p_auroc": {"higher_is_better": true, "coefficient": 1.0},
+        "aupro": {"higher_is_better": true, "coefficient": 0.7},
+        "i_auroc": {"higher_is_better": true, "coefficient": 0.5},
+        "ap": {"higher_is_better": true, "coefficient": 0.3},
+        "trainable_params_k": {"higher_is_better": false, "coefficient": -0.2}
+      },
+      "results": {
+        "clip_rendering": {
+          "type": "baseline",
+          "aupro": 54.4,
+          "i_auroc": 61.2,
+          "ap": 85.8,
+          "trainable_params_k": 0.0
+        },
+        "pointad": {
+          "type": "proposed",
+          "p_auroc": 95.5,
+          "aupro": 84.4,
+          "i_auroc": 82.0,
+          "ap": 94.2,
+          "trainable_params_k": 2.304
+        },
+        "pointad_plus": {
+          "type": "proposed",
+          "p_auroc": 96.9,
+          "aupro": 88.7,
+          "i_auroc": 82.5,
+          "ap": 94.8,
+          "trainable_params_k": 4.608
+        }
+      }
+    }
+  }
+}

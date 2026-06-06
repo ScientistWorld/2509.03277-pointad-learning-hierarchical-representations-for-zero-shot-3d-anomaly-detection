@@ -1,15 +1,19 @@
 # Evaluation
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocal for other scientists trying to solve the same problem, where they should not see this paper's solution.
+Evaluation is method-agnostic. `scripts/evaluate.sh` reads prediction JSONL files and does not import from `method/`.
 
-## Metrics
+The expected prediction record is:
 
-<!-- What metrics are used? How are they computed? What does higher/lower mean? -->
+```json
+{"id": "sample_id", "method": "pointad_plus", "image_score": 0.73, "point_scores": [0.1, 0.2], "param_count": 4608}
+```
 
-## Baselines and Targets
+Metrics mirror the paper:
 
-<!-- What performance levels exist as reference points? Include the paper's reported numbers as targets, and any standard baselines. A scientist agent should know what "good" looks like. -->
+- `p_auroc`: point-level AUROC for anomaly localization.
+- `aupro`: restricted point-region overlap area up to 30% false positive rate.
+- `i_auroc`: object-level AUROC for anomaly detection.
+- `ap`: object-level average precision.
+- `trainable_params_k`: trainable parameter count in thousands, a constraint metric that captures the paper's prompt-learning efficiency claim.
 
-## Evaluation Protocol
-
-<!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
+All accuracy metrics are percentages and higher is better. The parameter metric is lower-is-better.

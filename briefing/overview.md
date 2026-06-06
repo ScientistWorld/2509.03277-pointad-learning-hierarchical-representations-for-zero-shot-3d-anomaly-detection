@@ -1,14 +1,5 @@
 # Overview
 
-- **Paper ID:** <!-- e.g. 1706.03762 -->
-- **Title:** <!-- e.g. Attention Is All You Need -->
-- **Domain:** <!-- e.g. Computer Vision / Object Detection -->
-- **TL;DR:** <!-- One sentence: what this paper does and why it matters -->
+PointAD+ learns hierarchical prompts for zero-shot 3D anomaly detection. It combines rendering-based implicit point anomaly evidence with geometry-aware explicit point representations, then aligns both prompt hierarchies so the model can generalize to unseen object categories.
 
-## Short Summary
-
-<!-- 3-5 sentences covering the problem, approach, and main findings -->
-
-## Key Results
-
-<!-- 2-3 bullet points: main findings or numbers in bullet points -->
+This reproduction packages a scaled benchmark with procedural 3D defects, PointAD and PointAD+ implementations, a CLIP+Rendering-style baseline, and a standalone evaluator for the paper's detection, localization, and efficiency metrics.

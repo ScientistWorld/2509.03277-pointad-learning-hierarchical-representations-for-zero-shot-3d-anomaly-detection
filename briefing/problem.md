@@ -1,17 +1,10 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
+The task is zero-shot 3D anomaly detection. A method receives labeled auxiliary 3D point clouds from some object categories and must detect anomalous objects and localize anomalous points in unseen object categories.
 
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
+Inputs are point coordinates plus point-wise training labels on auxiliary categories. At test time the evaluator provides only point clouds from held-out categories and the method must output:
 
-## Research Question
+- an image/object-level anomaly score for each point cloud;
+- a point-level anomaly score for every point.
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
-
-## Why It Matters
-
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
-
-## Success Criteria
-
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+This workspace uses a procedural 3D anomaly dataset as a scaled substitute for the paper's full MVTec3D-AD/Eyecandies/Real3D-AD assets. The substitute keeps the problem structure: train categories are disjoint from test categories, objects have both normal and locally deformed anomalous instances, and every sample includes point-wise labels and multi-view rendering correspondences.

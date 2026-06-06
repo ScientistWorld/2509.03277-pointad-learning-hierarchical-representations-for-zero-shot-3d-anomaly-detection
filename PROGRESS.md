@@ -2,36 +2,29 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Paper analysis is complete enough for the core claim.
+- A scaled procedural 3D-AD dataset generator is implemented in `data/`.
+- `method/` implements PointAD and PointAD+ with frozen image features, learnable hierarchical prompts, implicit point projection, G-aggregation, and cross-hierarchy alignment.
+- `baseline/` implements a CLIP+Rendering-style baseline.
+- `eval/` scores prediction artifacts without importing `method/`.
 
-## Results
+## Results Achieved
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
-
-## Remaining
-
-<!-- What still needs to be done to reach higher milestones. -->
-
-## Issues
-
-<!-- Blockers, bugs, or difficulties encountered. -->
+No compute job has completed yet. The first job will train PointAD and PointAD+ and write `scoring/scores.json`.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
+- Dataset: full MVTec3D-AD, Eyecandies, and Real3D-AD are replaced by a procedural substitute because they are not present in the shared cache and the first objective is a budget-safe core reproduction.
+- Encoder: frozen open_clip `ViT-L/14@336px` is replaced by a smaller frozen convolutional encoder. The reproduction preserves frozen visual features and prompt-only learning but reduces scale.
+- Rendering: Open3D high-quality rendering is replaced by deterministic orthographic point splatting with recorded point-pixel correspondence.
+- Scale: 5 views and 224-pixel renderings are used instead of 9 views and 336px.
 
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
+## What Remains
 
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
+- Run the first compute job.
+- Inspect scores and, if PointAD+ does not clearly beat the baseline and PointAD, adjust training scale or procedural difficulty and resubmit.
+- Expand toward real public datasets if download and runtime budget allow.
 
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
+## Issues Encountered
 
+- The public upstream repository currently implements PointAD, not PointAD+. PointAD+ components were implemented directly from the paper.

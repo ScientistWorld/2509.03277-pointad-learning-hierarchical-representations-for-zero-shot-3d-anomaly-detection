@@ -2,20 +2,9 @@
 
 **Current: none**
 
-<!-- Milestone levels (update "Current" above as you progress):
-  none             — just started, no meaningful progress yet
-  method_runs      — the paper's method executes end-to-end without errors
-  core_claim       — minimum experiment supports the paper's central claim
-  core_claim_plus  — core claim reproduced on additional settings
-  secondary_claims — secondary results or contributions reproduced
-  majority         — more than half of reported results reproduced
-  near_complete    — most results reproduced, only minor gaps remain
-  full             — all reported results reproduced
--->
-
 ## Progress Log
 
-<!-- Write your progress here -->
-
-## Stop Justification
-- Completed at milestone `none`.
+### [2026-06-06 00:00] - none
+- Read the PointAD+ paper and identified the core method: hierarchical prompt learning over implicit rendering and explicit geometry point representations.
+- Implemented a scaled procedural 3D anomaly benchmark, PointAD/PointAD+ method code, CLIP+Rendering-style baseline, and method-agnostic evaluator.
+- Prepared the first GPU smoke job; no method run has completed yet.
