@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-cd /home/user
+cd "$(dirname "$0")/.."
 mkdir -p checkpoints outputs
 
 python -m method.train \

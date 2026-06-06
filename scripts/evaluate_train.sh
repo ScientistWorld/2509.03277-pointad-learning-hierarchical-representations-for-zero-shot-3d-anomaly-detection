@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-cd /home/user
+cd "$(dirname "$0")/.."
 
 prediction_files=("$@")
 if [ "${#prediction_files[@]}" -eq 0 ]; then

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-cd /home/user
+cd "$(dirname "$0")/.."
 python -m data.procedural_3dad \
   --out data/procedural_3dad \
   --train-per-category "${TRAIN_PER_CATEGORY:-24}" \

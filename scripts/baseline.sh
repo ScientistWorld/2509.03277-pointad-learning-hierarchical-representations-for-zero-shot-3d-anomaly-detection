@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-cd /home/user
+cd "$(dirname "$0")/.."
 python -m baseline.clip_rendering \
   --data data/procedural_3dad \
   --out outputs/clip_rendering_predictions.jsonl \
