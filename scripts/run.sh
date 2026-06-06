@@ -2,6 +2,8 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+scripts/baseline.sh
+scripts/method.sh
 bash scripts/evaluate.sh \
   outputs/clip_rendering_predictions.jsonl \
   outputs/pointad_predictions.jsonl \

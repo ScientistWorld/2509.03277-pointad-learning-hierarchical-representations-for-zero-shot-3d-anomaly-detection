@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -27,3 +27,8 @@
 - Final verification completed after CPU job `5ec790ed-fac` regenerated canonical, train, and test score artifacts.
 - `python validate.py --compare` passed, including import separation, method-output evaluation, train/test independence, and method-key consistency checks.
 - Documentation was cleaned so problem/evaluation context stays method-agnostic for from-scratch scientist agents.
+
+### [2026-06-06 08:05] - method_runs
+- Continuing audit found the PointAD rendering-layer objective omitted the paper's MIL-style 3D global loss.
+- Patched `method/model.py` so `L_hybrid^r` now includes 3D global MIL CE, 3D local Dice, 2D global CE, and 2D local focal/Dice terms.
+- Updated job entrypoints to rerun the 15-epoch PointAD and PointAD+ pipeline; patched results are pending a GPU job before restoring `core_claim`.

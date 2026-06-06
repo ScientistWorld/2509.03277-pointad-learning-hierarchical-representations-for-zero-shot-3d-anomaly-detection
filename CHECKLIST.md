@@ -26,3 +26,5 @@
 - [x] Audit continuation issue: replace handcrafted descriptor stand-in with frozen CLIP.
 - [x] Validate corrected CLIP-backed PointAD+ on default procedural split.
 - [x] Run corrected 15-epoch PointAD/PointAD+ setting and update final scores.
+- [x] Patch missing rendering-layer 3D global MIL loss.
+- [ ] Rerun patched 15-epoch PointAD/PointAD+ pipeline and refresh scores.

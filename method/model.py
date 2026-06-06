@@ -249,7 +249,8 @@ class PointADPlus(nn.Module):
         y_pts = batch["point_labels"]
         y_pix = batch["view_masks"].long()
         b, k, _ = out["view_global_logits"].shape
-        global_loss = F.cross_entropy(out["view_global_logits"].reshape(b * k, 2), y_img[:, None].expand(b, k).reshape(-1))
+        view_global_loss = F.cross_entropy(out["view_global_logits"].reshape(b * k, 2), y_img[:, None].expand(b, k).reshape(-1))
+        mil_global_loss = F.nll_loss(out["global_logits"].clamp_min(1e-8).log(), y_img)
         implicit_loss = dice_loss(out["implicit_score"], y_pts) + dice_loss(1.0 - out["implicit_score"], 1.0 - y_pts)
         # The paper computes local CLIP similarities in the compact visual
         # feature grid and compares them to resized masks. The procedural
@@ -268,7 +269,7 @@ class PointADPlus(nn.Module):
             + dice_loss(pixel_prob[:, :, 1], pix_target_grid)
             + dice_loss(pixel_prob[:, :, 0], 1.0 - pix_target_grid)
         )
-        loss = global_loss + implicit_loss + pixel_loss
+        loss = mil_global_loss + implicit_loss + view_global_loss + pixel_loss
         geo_loss = torch.tensor(0.0, device=y_pts.device)
         contrast = torch.tensor(0.0, device=y_pts.device)
         if not self.pointad_only:
@@ -282,7 +283,8 @@ class PointADPlus(nn.Module):
             loss = loss + geo_loss + contrast
         parts = {
             "loss": float(loss.detach().cpu()),
-            "global": float(global_loss.detach().cpu()),
+            "global_3d": float(mil_global_loss.detach().cpu()),
+            "global_2d": float(view_global_loss.detach().cpu()),
             "implicit": float(implicit_loss.detach().cpu()),
             "pixel": float(pixel_loss.detach().cpu()),
             "geo": float(geo_loss.detach().cpu()),

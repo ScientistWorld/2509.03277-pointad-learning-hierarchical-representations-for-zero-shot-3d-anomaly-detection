@@ -1,6 +1,6 @@
-# Final verification complete.
-action: done
-gpus: 0
-test: false
-milestone: core_claim
-notes: "Final verification passed at core_claim; CPU scoring refresh completed and validation passed."
+# Rerun after adding the missing rendering-layer 3D global MIL loss.
+action: submit
+gpus: 1
+test: true
+milestone: method_runs
+notes: "Regenerate baseline, PointAD, and PointAD+ outputs after adding L_I(3d)^global; then refresh scores and validate."
