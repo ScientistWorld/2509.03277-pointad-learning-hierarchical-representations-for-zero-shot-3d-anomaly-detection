@@ -7,5 +7,7 @@
 - [x] Implement PointAD/PointAD+ method.
 - [x] Implement standalone evaluator.
 - [x] Add reference scoring and target docs.
-- [ ] Run compute job.
+- [x] Run initial compute job.
+- [x] Fix first training failure.
+- [ ] Run successful end-to-end compute job.
 - [ ] Analyze scores and update milestone.

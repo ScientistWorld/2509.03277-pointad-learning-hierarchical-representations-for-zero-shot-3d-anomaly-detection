@@ -10,7 +10,7 @@
 
 ## Results Achieved
 
-No compute job has completed yet. The first job will train PointAD and PointAD+ and write `scoring/scores.json`.
+The first compute job generated the procedural dataset, then failed during PointAD training before producing predictions or scores.
 
 ## Deviations from Paper
 
@@ -28,3 +28,5 @@ No compute job has completed yet. The first job will train PointAD and PointAD+ 
 ## Issues Encountered
 
 - The public upstream repository currently implements PointAD, not PointAD+. PointAD+ components were implemented directly from the paper.
+- Job `1e16ec38-ad7` failed because the 2D local loss compared feature-grid logits against full-resolution rendered masks. The loss now downsamples rendered masks to the encoder feature-grid resolution before focal and dice loss computation.
+- The next smoke run uses 4 epochs per variant to fit the test queue while still exercising the full PointAD and PointAD+ training/inference/evaluation path.
