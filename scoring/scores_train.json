@@ -9,7 +9,7 @@
           "i_auroc": 53.47222222222222,
           "ap": 64.60698658067079,
           "category_p_auroc": 34.94450579654661,
-          "category_i_auroc": 52.77777777777777,
+          "category_i_pairwise": 53.233927488327026,
           "gflops": 261.07654320987655
         },
         "pointad_plus": {
@@ -18,7 +18,7 @@
           "i_auroc": 88.19444444444444,
           "ap": 90.84281731340555,
           "category_p_auroc": 54.04278941013635,
-          "category_i_auroc": 100.0,
+          "category_i_pairwise": 78.12908887863159,
           "gflops": 409.46666666666664
         },
         "pointad": {
@@ -27,7 +27,7 @@
           "i_auroc": 84.02777777777779,
           "ap": 88.17985527544351,
           "category_p_auroc": 43.346681096681095,
-          "category_i_auroc": 100.0,
+          "category_i_pairwise": 76.8060714006424,
           "gflops": 408.97283950617276
         }
       }
