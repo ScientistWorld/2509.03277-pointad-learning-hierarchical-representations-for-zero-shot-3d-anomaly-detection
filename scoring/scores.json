@@ -1,0 +1,29 @@
+{
+  "experiments": {
+    "procedural_one_vs_rest_zs_3d": {
+      "results": {
+        "clip_rendering": {
+          "p_auroc": 43.652541747380546,
+          "aupro": 9.767547004500848,
+          "i_auroc": 48.611111111111114,
+          "ap": 48.99173044716447,
+          "trainable_params_k": 0.0
+        },
+        "pointad": {
+          "p_auroc": 54.97082304416823,
+          "aupro": 16.7886912800315,
+          "i_auroc": 33.333333333333336,
+          "ap": 40.54843510444702,
+          "trainable_params_k": 4.608
+        },
+        "pointad_plus": {
+          "p_auroc": 51.70256646446148,
+          "aupro": 12.226351560435432,
+          "i_auroc": 40.45138888888889,
+          "ap": 43.95854680220911,
+          "trainable_params_k": 4.608
+        }
+      }
+    }
+  }
+}

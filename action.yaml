@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "GPU smoke reproduction: generate procedural 3D-AD data, run CLIP+Rendering baseline, train PointAD and PointAD+, write scoring/scores.json, and validate comparison."
+notes: "Retry GPU smoke reproduction after fixing the 2D local loss mask/logit resolution mismatch; trains PointAD and PointAD+ for 4 epochs each, predicts, scores, and validates."
