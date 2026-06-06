@@ -8,9 +8,9 @@
       "cylinder",
       "saddle"
     ],
-    "train_per_category": 6,
-    "test_per_category": 6,
-    "points_per_cloud": 600,
+    "train_per_category": 24,
+    "test_per_category": 24,
+    "points_per_cloud": 1400,
     "image_size": 224,
     "views": 5,
     "seed": 7
@@ -38,151 +38,655 @@
       "file": "train_00002_sphere_normal.npz"
     },
     {
-      "id": "train_00003_sphere_anomaly",
+      "id": "train_00003_sphere_normal",
+      "split": "train",
+      "category": "sphere",
+      "label": 0,
+      "file": "train_00003_sphere_normal.npz"
+    },
+    {
+      "id": "train_00004_sphere_normal",
+      "split": "train",
+      "category": "sphere",
+      "label": 0,
+      "file": "train_00004_sphere_normal.npz"
+    },
+    {
+      "id": "train_00005_sphere_normal",
+      "split": "train",
+      "category": "sphere",
+      "label": 0,
+      "file": "train_00005_sphere_normal.npz"
+    },
+    {
+      "id": "train_00006_sphere_normal",
+      "split": "train",
+      "category": "sphere",
+      "label": 0,
+      "file": "train_00006_sphere_normal.npz"
+    },
+    {
+      "id": "train_00007_sphere_normal",
+      "split": "train",
+      "category": "sphere",
+      "label": 0,
+      "file": "train_00007_sphere_normal.npz"
+    },
+    {
+      "id": "train_00008_sphere_normal",
+      "split": "train",
+      "category": "sphere",
+      "label": 0,
+      "file": "train_00008_sphere_normal.npz"
+    },
+    {
+      "id": "train_00009_sphere_normal",
+      "split": "train",
+      "category": "sphere",
+      "label": 0,
+      "file": "train_00009_sphere_normal.npz"
+    },
+    {
+      "id": "train_00010_sphere_normal",
+      "split": "train",
+      "category": "sphere",
+      "label": 0,
+      "file": "train_00010_sphere_normal.npz"
+    },
+    {
+      "id": "train_00011_sphere_normal",
+      "split": "train",
+      "category": "sphere",
+      "label": 0,
+      "file": "train_00011_sphere_normal.npz"
+    },
+    {
+      "id": "train_00012_sphere_anomaly",
       "split": "train",
       "category": "sphere",
       "label": 1,
-      "file": "train_00003_sphere_anomaly.npz"
+      "file": "train_00012_sphere_anomaly.npz"
     },
     {
-      "id": "train_00004_sphere_anomaly",
+      "id": "train_00013_sphere_anomaly",
       "split": "train",
       "category": "sphere",
       "label": 1,
-      "file": "train_00004_sphere_anomaly.npz"
+      "file": "train_00013_sphere_anomaly.npz"
     },
     {
-      "id": "train_00005_sphere_anomaly",
+      "id": "train_00014_sphere_anomaly",
       "split": "train",
       "category": "sphere",
       "label": 1,
-      "file": "train_00005_sphere_anomaly.npz"
+      "file": "train_00014_sphere_anomaly.npz"
     },
     {
-      "id": "train_00006_cube_normal",
+      "id": "train_00015_sphere_anomaly",
+      "split": "train",
+      "category": "sphere",
+      "label": 1,
+      "file": "train_00015_sphere_anomaly.npz"
+    },
+    {
+      "id": "train_00016_sphere_anomaly",
+      "split": "train",
+      "category": "sphere",
+      "label": 1,
+      "file": "train_00016_sphere_anomaly.npz"
+    },
+    {
+      "id": "train_00017_sphere_anomaly",
+      "split": "train",
+      "category": "sphere",
+      "label": 1,
+      "file": "train_00017_sphere_anomaly.npz"
+    },
+    {
+      "id": "train_00018_sphere_anomaly",
+      "split": "train",
+      "category": "sphere",
+      "label": 1,
+      "file": "train_00018_sphere_anomaly.npz"
+    },
+    {
+      "id": "train_00019_sphere_anomaly",
+      "split": "train",
+      "category": "sphere",
+      "label": 1,
+      "file": "train_00019_sphere_anomaly.npz"
+    },
+    {
+      "id": "train_00020_sphere_anomaly",
+      "split": "train",
+      "category": "sphere",
+      "label": 1,
+      "file": "train_00020_sphere_anomaly.npz"
+    },
+    {
+      "id": "train_00021_sphere_anomaly",
+      "split": "train",
+      "category": "sphere",
+      "label": 1,
+      "file": "train_00021_sphere_anomaly.npz"
+    },
+    {
+      "id": "train_00022_sphere_anomaly",
+      "split": "train",
+      "category": "sphere",
+      "label": 1,
+      "file": "train_00022_sphere_anomaly.npz"
+    },
+    {
+      "id": "train_00023_sphere_anomaly",
+      "split": "train",
+      "category": "sphere",
+      "label": 1,
+      "file": "train_00023_sphere_anomaly.npz"
+    },
+    {
+      "id": "train_00024_cube_normal",
       "split": "train",
       "category": "cube",
       "label": 0,
-      "file": "train_00006_cube_normal.npz"
+      "file": "train_00024_cube_normal.npz"
     },
     {
-      "id": "train_00007_cube_normal",
+      "id": "train_00025_cube_normal",
       "split": "train",
       "category": "cube",
       "label": 0,
-      "file": "train_00007_cube_normal.npz"
+      "file": "train_00025_cube_normal.npz"
     },
     {
-      "id": "train_00008_cube_normal",
+      "id": "train_00026_cube_normal",
       "split": "train",
       "category": "cube",
       "label": 0,
-      "file": "train_00008_cube_normal.npz"
+      "file": "train_00026_cube_normal.npz"
     },
     {
-      "id": "train_00009_cube_anomaly",
+      "id": "train_00027_cube_normal",
+      "split": "train",
+      "category": "cube",
+      "label": 0,
+      "file": "train_00027_cube_normal.npz"
+    },
+    {
+      "id": "train_00028_cube_normal",
+      "split": "train",
+      "category": "cube",
+      "label": 0,
+      "file": "train_00028_cube_normal.npz"
+    },
+    {
+      "id": "train_00029_cube_normal",
+      "split": "train",
+      "category": "cube",
+      "label": 0,
+      "file": "train_00029_cube_normal.npz"
+    },
+    {
+      "id": "train_00030_cube_normal",
+      "split": "train",
+      "category": "cube",
+      "label": 0,
+      "file": "train_00030_cube_normal.npz"
+    },
+    {
+      "id": "train_00031_cube_normal",
+      "split": "train",
+      "category": "cube",
+      "label": 0,
+      "file": "train_00031_cube_normal.npz"
+    },
+    {
+      "id": "train_00032_cube_normal",
+      "split": "train",
+      "category": "cube",
+      "label": 0,
+      "file": "train_00032_cube_normal.npz"
+    },
+    {
+      "id": "train_00033_cube_normal",
+      "split": "train",
+      "category": "cube",
+      "label": 0,
+      "file": "train_00033_cube_normal.npz"
+    },
+    {
+      "id": "train_00034_cube_normal",
+      "split": "train",
+      "category": "cube",
+      "label": 0,
+      "file": "train_00034_cube_normal.npz"
+    },
+    {
+      "id": "train_00035_cube_normal",
+      "split": "train",
+      "category": "cube",
+      "label": 0,
+      "file": "train_00035_cube_normal.npz"
+    },
+    {
+      "id": "train_00036_cube_anomaly",
       "split": "train",
       "category": "cube",
       "label": 1,
-      "file": "train_00009_cube_anomaly.npz"
+      "file": "train_00036_cube_anomaly.npz"
     },
     {
-      "id": "train_00010_cube_anomaly",
+      "id": "train_00037_cube_anomaly",
       "split": "train",
       "category": "cube",
       "label": 1,
-      "file": "train_00010_cube_anomaly.npz"
+      "file": "train_00037_cube_anomaly.npz"
     },
     {
-      "id": "train_00011_cube_anomaly",
+      "id": "train_00038_cube_anomaly",
       "split": "train",
       "category": "cube",
       "label": 1,
-      "file": "train_00011_cube_anomaly.npz"
+      "file": "train_00038_cube_anomaly.npz"
     },
     {
-      "id": "test_00012_cylinder_normal",
+      "id": "train_00039_cube_anomaly",
+      "split": "train",
+      "category": "cube",
+      "label": 1,
+      "file": "train_00039_cube_anomaly.npz"
+    },
+    {
+      "id": "train_00040_cube_anomaly",
+      "split": "train",
+      "category": "cube",
+      "label": 1,
+      "file": "train_00040_cube_anomaly.npz"
+    },
+    {
+      "id": "train_00041_cube_anomaly",
+      "split": "train",
+      "category": "cube",
+      "label": 1,
+      "file": "train_00041_cube_anomaly.npz"
+    },
+    {
+      "id": "train_00042_cube_anomaly",
+      "split": "train",
+      "category": "cube",
+      "label": 1,
+      "file": "train_00042_cube_anomaly.npz"
+    },
+    {
+      "id": "train_00043_cube_anomaly",
+      "split": "train",
+      "category": "cube",
+      "label": 1,
+      "file": "train_00043_cube_anomaly.npz"
+    },
+    {
+      "id": "train_00044_cube_anomaly",
+      "split": "train",
+      "category": "cube",
+      "label": 1,
+      "file": "train_00044_cube_anomaly.npz"
+    },
+    {
+      "id": "train_00045_cube_anomaly",
+      "split": "train",
+      "category": "cube",
+      "label": 1,
+      "file": "train_00045_cube_anomaly.npz"
+    },
+    {
+      "id": "train_00046_cube_anomaly",
+      "split": "train",
+      "category": "cube",
+      "label": 1,
+      "file": "train_00046_cube_anomaly.npz"
+    },
+    {
+      "id": "train_00047_cube_anomaly",
+      "split": "train",
+      "category": "cube",
+      "label": 1,
+      "file": "train_00047_cube_anomaly.npz"
+    },
+    {
+      "id": "test_00048_cylinder_normal",
       "split": "test",
       "category": "cylinder",
       "label": 0,
-      "file": "test_00012_cylinder_normal.npz"
+      "file": "test_00048_cylinder_normal.npz"
     },
     {
-      "id": "test_00013_cylinder_normal",
+      "id": "test_00049_cylinder_normal",
       "split": "test",
       "category": "cylinder",
       "label": 0,
-      "file": "test_00013_cylinder_normal.npz"
+      "file": "test_00049_cylinder_normal.npz"
     },
     {
-      "id": "test_00014_cylinder_normal",
+      "id": "test_00050_cylinder_normal",
       "split": "test",
       "category": "cylinder",
       "label": 0,
-      "file": "test_00014_cylinder_normal.npz"
+      "file": "test_00050_cylinder_normal.npz"
     },
     {
-      "id": "test_00015_cylinder_anomaly",
+      "id": "test_00051_cylinder_normal",
+      "split": "test",
+      "category": "cylinder",
+      "label": 0,
+      "file": "test_00051_cylinder_normal.npz"
+    },
+    {
+      "id": "test_00052_cylinder_normal",
+      "split": "test",
+      "category": "cylinder",
+      "label": 0,
+      "file": "test_00052_cylinder_normal.npz"
+    },
+    {
+      "id": "test_00053_cylinder_normal",
+      "split": "test",
+      "category": "cylinder",
+      "label": 0,
+      "file": "test_00053_cylinder_normal.npz"
+    },
+    {
+      "id": "test_00054_cylinder_normal",
+      "split": "test",
+      "category": "cylinder",
+      "label": 0,
+      "file": "test_00054_cylinder_normal.npz"
+    },
+    {
+      "id": "test_00055_cylinder_normal",
+      "split": "test",
+      "category": "cylinder",
+      "label": 0,
+      "file": "test_00055_cylinder_normal.npz"
+    },
+    {
+      "id": "test_00056_cylinder_normal",
+      "split": "test",
+      "category": "cylinder",
+      "label": 0,
+      "file": "test_00056_cylinder_normal.npz"
+    },
+    {
+      "id": "test_00057_cylinder_normal",
+      "split": "test",
+      "category": "cylinder",
+      "label": 0,
+      "file": "test_00057_cylinder_normal.npz"
+    },
+    {
+      "id": "test_00058_cylinder_normal",
+      "split": "test",
+      "category": "cylinder",
+      "label": 0,
+      "file": "test_00058_cylinder_normal.npz"
+    },
+    {
+      "id": "test_00059_cylinder_normal",
+      "split": "test",
+      "category": "cylinder",
+      "label": 0,
+      "file": "test_00059_cylinder_normal.npz"
+    },
+    {
+      "id": "test_00060_cylinder_anomaly",
       "split": "test",
       "category": "cylinder",
       "label": 1,
-      "file": "test_00015_cylinder_anomaly.npz"
+      "file": "test_00060_cylinder_anomaly.npz"
     },
     {
-      "id": "test_00016_cylinder_anomaly",
+      "id": "test_00061_cylinder_anomaly",
       "split": "test",
       "category": "cylinder",
       "label": 1,
-      "file": "test_00016_cylinder_anomaly.npz"
+      "file": "test_00061_cylinder_anomaly.npz"
     },
     {
-      "id": "test_00017_cylinder_anomaly",
+      "id": "test_00062_cylinder_anomaly",
       "split": "test",
       "category": "cylinder",
       "label": 1,
-      "file": "test_00017_cylinder_anomaly.npz"
+      "file": "test_00062_cylinder_anomaly.npz"
     },
     {
-      "id": "test_00018_saddle_normal",
+      "id": "test_00063_cylinder_anomaly",
+      "split": "test",
+      "category": "cylinder",
+      "label": 1,
+      "file": "test_00063_cylinder_anomaly.npz"
+    },
+    {
+      "id": "test_00064_cylinder_anomaly",
+      "split": "test",
+      "category": "cylinder",
+      "label": 1,
+      "file": "test_00064_cylinder_anomaly.npz"
+    },
+    {
+      "id": "test_00065_cylinder_anomaly",
+      "split": "test",
+      "category": "cylinder",
+      "label": 1,
+      "file": "test_00065_cylinder_anomaly.npz"
+    },
+    {
+      "id": "test_00066_cylinder_anomaly",
+      "split": "test",
+      "category": "cylinder",
+      "label": 1,
+      "file": "test_00066_cylinder_anomaly.npz"
+    },
+    {
+      "id": "test_00067_cylinder_anomaly",
+      "split": "test",
+      "category": "cylinder",
+      "label": 1,
+      "file": "test_00067_cylinder_anomaly.npz"
+    },
+    {
+      "id": "test_00068_cylinder_anomaly",
+      "split": "test",
+      "category": "cylinder",
+      "label": 1,
+      "file": "test_00068_cylinder_anomaly.npz"
+    },
+    {
+      "id": "test_00069_cylinder_anomaly",
+      "split": "test",
+      "category": "cylinder",
+      "label": 1,
+      "file": "test_00069_cylinder_anomaly.npz"
+    },
+    {
+      "id": "test_00070_cylinder_anomaly",
+      "split": "test",
+      "category": "cylinder",
+      "label": 1,
+      "file": "test_00070_cylinder_anomaly.npz"
+    },
+    {
+      "id": "test_00071_cylinder_anomaly",
+      "split": "test",
+      "category": "cylinder",
+      "label": 1,
+      "file": "test_00071_cylinder_anomaly.npz"
+    },
+    {
+      "id": "test_00072_saddle_normal",
       "split": "test",
       "category": "saddle",
       "label": 0,
-      "file": "test_00018_saddle_normal.npz"
+      "file": "test_00072_saddle_normal.npz"
     },
     {
-      "id": "test_00019_saddle_normal",
+      "id": "test_00073_saddle_normal",
       "split": "test",
       "category": "saddle",
       "label": 0,
-      "file": "test_00019_saddle_normal.npz"
+      "file": "test_00073_saddle_normal.npz"
     },
     {
-      "id": "test_00020_saddle_normal",
+      "id": "test_00074_saddle_normal",
       "split": "test",
       "category": "saddle",
       "label": 0,
-      "file": "test_00020_saddle_normal.npz"
+      "file": "test_00074_saddle_normal.npz"
     },
     {
-      "id": "test_00021_saddle_anomaly",
+      "id": "test_00075_saddle_normal",
+      "split": "test",
+      "category": "saddle",
+      "label": 0,
+      "file": "test_00075_saddle_normal.npz"
+    },
+    {
+      "id": "test_00076_saddle_normal",
+      "split": "test",
+      "category": "saddle",
+      "label": 0,
+      "file": "test_00076_saddle_normal.npz"
+    },
+    {
+      "id": "test_00077_saddle_normal",
+      "split": "test",
+      "category": "saddle",
+      "label": 0,
+      "file": "test_00077_saddle_normal.npz"
+    },
+    {
+      "id": "test_00078_saddle_normal",
+      "split": "test",
+      "category": "saddle",
+      "label": 0,
+      "file": "test_00078_saddle_normal.npz"
+    },
+    {
+      "id": "test_00079_saddle_normal",
+      "split": "test",
+      "category": "saddle",
+      "label": 0,
+      "file": "test_00079_saddle_normal.npz"
+    },
+    {
+      "id": "test_00080_saddle_normal",
+      "split": "test",
+      "category": "saddle",
+      "label": 0,
+      "file": "test_00080_saddle_normal.npz"
+    },
+    {
+      "id": "test_00081_saddle_normal",
+      "split": "test",
+      "category": "saddle",
+      "label": 0,
+      "file": "test_00081_saddle_normal.npz"
+    },
+    {
+      "id": "test_00082_saddle_normal",
+      "split": "test",
+      "category": "saddle",
+      "label": 0,
+      "file": "test_00082_saddle_normal.npz"
+    },
+    {
+      "id": "test_00083_saddle_normal",
+      "split": "test",
+      "category": "saddle",
+      "label": 0,
+      "file": "test_00083_saddle_normal.npz"
+    },
+    {
+      "id": "test_00084_saddle_anomaly",
       "split": "test",
       "category": "saddle",
       "label": 1,
-      "file": "test_00021_saddle_anomaly.npz"
+      "file": "test_00084_saddle_anomaly.npz"
     },
     {
-      "id": "test_00022_saddle_anomaly",
+      "id": "test_00085_saddle_anomaly",
       "split": "test",
       "category": "saddle",
       "label": 1,
-      "file": "test_00022_saddle_anomaly.npz"
+      "file": "test_00085_saddle_anomaly.npz"
     },
     {
-      "id": "test_00023_saddle_anomaly",
+      "id": "test_00086_saddle_anomaly",
       "split": "test",
       "category": "saddle",
       "label": 1,
-      "file": "test_00023_saddle_anomaly.npz"
+      "file": "test_00086_saddle_anomaly.npz"
+    },
+    {
+      "id": "test_00087_saddle_anomaly",
+      "split": "test",
+      "category": "saddle",
+      "label": 1,
+      "file": "test_00087_saddle_anomaly.npz"
+    },
+    {
+      "id": "test_00088_saddle_anomaly",
+      "split": "test",
+      "category": "saddle",
+      "label": 1,
+      "file": "test_00088_saddle_anomaly.npz"
+    },
+    {
+      "id": "test_00089_saddle_anomaly",
+      "split": "test",
+      "category": "saddle",
+      "label": 1,
+      "file": "test_00089_saddle_anomaly.npz"
+    },
+    {
+      "id": "test_00090_saddle_anomaly",
+      "split": "test",
+      "category": "saddle",
+      "label": 1,
+      "file": "test_00090_saddle_anomaly.npz"
+    },
+    {
+      "id": "test_00091_saddle_anomaly",
+      "split": "test",
+      "category": "saddle",
+      "label": 1,
+      "file": "test_00091_saddle_anomaly.npz"
+    },
+    {
+      "id": "test_00092_saddle_anomaly",
+      "split": "test",
+      "category": "saddle",
+      "label": 1,
+      "file": "test_00092_saddle_anomaly.npz"
+    },
+    {
+      "id": "test_00093_saddle_anomaly",
+      "split": "test",
+      "category": "saddle",
+      "label": 1,
+      "file": "test_00093_saddle_anomaly.npz"
+    },
+    {
+      "id": "test_00094_saddle_anomaly",
+      "split": "test",
+      "category": "saddle",
+      "label": 1,
+      "file": "test_00094_saddle_anomaly.npz"
+    },
+    {
+      "id": "test_00095_saddle_anomaly",
+      "split": "test",
+      "category": "saddle",
+      "label": 1,
+      "file": "test_00095_saddle_anomaly.npz"
     }
   ]
 }
