@@ -30,10 +30,10 @@
           "coefficient": 0.35,
           "description": "Mean per-category point-level AUROC to penalize localization that works on only one unseen object type."
         },
-        "category_i_auroc": {
+        "category_i_pairwise": {
           "higher_is_better": true,
           "coefficient": 0.45,
-          "description": "Mean per-category image-level AUROC to reward detection that generalizes across unseen object types."
+          "description": "Mean per-category sigmoid pairwise separation between anomalous and normal image scores after split-level z-normalization; rewards cross-category detection without saturating on tiny rank-perfect slices."
         },
         "gflops": {
           "higher_is_better": false,

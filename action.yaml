@@ -6,4 +6,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Run evaluate_train.sh and evaluate_test.sh over saved prediction JSONL files; populate scoring/scores_{train,test}.json."
+notes: "Re-run train/test scoring after replacing saturated category_i_auroc with z-normalized category_i_pairwise."

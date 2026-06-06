@@ -59,6 +59,15 @@ def mean_finite(values: Iterable[float]) -> float:
     return float(arr.mean())
 
 
+def pairwise_image_separation(labels: np.ndarray, scores: np.ndarray) -> float:
+    pos = scores[labels == 1]
+    neg = scores[labels == 0]
+    if pos.size == 0 or neg.size == 0:
+        return float("nan")
+    margins = pos[:, None] - neg[None, :]
+    return float((1.0 / (1.0 + np.exp(-margins))).mean() * 100.0)
+
+
 def expected_methods(path: Path | None) -> set[str] | None:
     if path is None or not path.exists():
         return None
@@ -108,6 +117,8 @@ def evaluate_prediction_file(data_root: Path, pred_path: Path) -> tuple[str, dic
 
     y_img_arr = np.asarray(image_labels)
     s_img_arr = np.asarray(image_scores)
+    s_img_std = float(s_img_arr.std())
+    s_img_mean = float(s_img_arr.mean())
     y_pts_arr = np.concatenate(point_labels)
     s_pts_arr = np.concatenate(point_scores)
     metrics = {
@@ -122,10 +133,12 @@ def evaluate_prediction_file(data_root: Path, pred_path: Path) -> tuple[str, dic
             )
             for bucket in by_category.values()
         ),
-        "category_i_auroc": mean_finite(
-            safe_roc_auc(
+        "category_i_pairwise": mean_finite(
+            pairwise_image_separation(
                 np.asarray(bucket["image_labels"], dtype=np.uint8),
-                np.asarray(bucket["image_scores"], dtype=np.float32),
+                (np.asarray(bucket["image_scores"], dtype=np.float32) - s_img_mean) / s_img_std
+                if s_img_std > 1e-12
+                else np.zeros(len(bucket["image_scores"]), dtype=np.float32),
             )
             for bucket in by_category.values()
         ),
