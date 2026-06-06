@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 1
-test: true
+test: false
 milestone: core_claim
-notes: "Run the corrected frozen-CLIP PointAD/PointAD+ pipeline on the default larger procedural split after the compact smoke job restored the core claim."
+notes: "Corrected frozen-CLIP PointAD/PointAD+ reproduction reaches core_claim on the default procedural zero-shot 3D anomaly benchmark. PointAD+ outperforms CLIP+Rendering and PointAD on p-AUROC, AUPRO, I-AUROC, and AP; validation passes."

@@ -14,6 +14,11 @@
 - PointAD+ achieved p-AUROC 70.06 versus PointAD 42.68 and CLIP+Rendering 31.24, restoring the core claim for the actual CLIP-based method.
 - Submitting a larger procedural run to strengthen the result beyond smoke scale.
 
+### [2026-06-06 06:31] - core_claim
+- Job `3ea48608-81a` ran the corrected CLIP-backed pipeline on the default procedural split.
+- PointAD+ achieved p-AUROC 78.90, AUPRO 48.95, I-AUROC 86.81, and AP 89.03, outperforming both PointAD and CLIP+Rendering on all reported metrics.
+- `python validate.py --compare` passed, including eval/method separation and output-artifact checks.
+
 ### [2026-06-06 00:00] - none
 - Started from a partially initialized workspace and audited the paper, implementation, scripts, scores, and validation state.
 
@@ -26,4 +31,4 @@
 - The evaluator also records the trainable prompt-parameter constraint (`trainable_params_k`) and does not import from `method/`.
 
 ## Stop Justification
-- Not stopped. Continuing with a larger CLIP-backed procedural run after restoring `core_claim` on the compact smoke split.
+- Completed at `core_claim`. The corrected reproduction implements the paper's CLIP-backed PointAD/PointAD+ computation at reduced scale and demonstrates the central claim on the default reusable procedural zero-shot 3D anomaly benchmark. Higher milestones would require adding additional public benchmark datasets or another independent experiment axis.

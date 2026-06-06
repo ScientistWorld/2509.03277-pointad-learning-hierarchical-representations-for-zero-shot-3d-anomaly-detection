@@ -12,15 +12,15 @@
 
 Job `efef0a3a-bd2` generated the procedural dataset, trained PointAD and PointAD+ for 4 epochs each, wrote predictions, and passed `python validate.py --compare`.
 
-Current CLIP-backed smoke scores on `procedural_one_vs_rest_zs_3d` from job `cadd6bae-12b`:
+Current CLIP-backed scores on the default `procedural_one_vs_rest_zs_3d` split from job `3ea48608-81a`:
 
 | Method | p-AUROC | AUPRO | I-AUROC | AP | Trainable params (K) |
 |---|---:|---:|---:|---:|---:|
-| CLIP+Rendering-style baseline | 31.24 | 6.07 | 66.67 | 70.22 | 0.000 |
-| PointAD | 42.68 | 1.77 | 69.44 | 80.93 | 18.432 |
-| PointAD+ | 70.06 | 34.68 | 66.67 | 76.76 | 36.864 |
+| CLIP+Rendering-style baseline | 38.18 | 8.56 | 70.83 | 71.42 | 0.000 |
+| PointAD | 45.07 | 10.91 | 80.90 | 83.35 | 18.432 |
+| PointAD+ | 78.90 | 48.95 | 86.81 | 89.03 | 36.864 |
 
-This restores `core_claim` for the corrected implementation: PointAD+ uses frozen CLIP features and improves the primary point-localization metric over both the rendering-only baseline and PointAD. It also improves AUPRO over both methods and reports the prompt-parameter constraint. The compact smoke split is being followed by a larger run before finalizing.
+This restores and strengthens `core_claim` for the corrected implementation: PointAD+ uses frozen CLIP features and improves the primary point-localization metric over both the rendering-only baseline and PointAD. It also improves AUPRO, I-AUROC, and AP over both methods while reporting the prompt-parameter constraint.
 
 ## Deviations from Paper
 
@@ -44,3 +44,4 @@ This restores `core_claim` for the corrected implementation: PointAD+ uses froze
 - Job `9748bc56-02b` completed and supports the core claim on the geometry-only procedural task. PointAD+ improved p-AUROC by 17.45 points over PointAD and 20.73 points over the rendering baseline, while the evaluator also records trainable parameter count.
 - Continuing-agent audit found that job `9748bc56-02b` used a deterministic handcrafted descriptor in place of CLIP, so the milestone was reset to `method_runs` and the model was corrected to use frozen Hugging Face CLIP image/text encoders.
 - Job `cadd6bae-12b` completed the corrected CLIP-backed smoke run. PointAD+ improved p-AUROC by 27.38 points over PointAD and 38.82 points over the rendering baseline on the compact split, restoring `core_claim` for the actual approach.
+- Job `3ea48608-81a` completed the corrected CLIP-backed default procedural run. PointAD+ improved p-AUROC by 33.83 points over PointAD and 40.72 points over the rendering baseline, and also improved AUPRO, I-AUROC, and AP.

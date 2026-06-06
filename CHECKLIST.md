@@ -21,3 +21,5 @@
 - [x] Rerun on geometry-only procedural defects.
 - [x] Reach core claim or document remaining gap.
 - [x] Package final action and progress notes.
+- [x] Audit continuation issue: replace handcrafted descriptor stand-in with frozen CLIP.
+- [x] Validate corrected CLIP-backed PointAD+ on compact and default procedural splits.
