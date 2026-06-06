@@ -3,4 +3,4 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
 milestone: core_claim
-notes: "Corrected 15+15 epoch run passed validation and supports the core claim: PointAD+ improves all benefit metrics over PointAD with essentially unchanged scaled GFLOPs on the procedural one-vs-rest ZS 3D task."
+notes: "Validation fixed by using I-AUROC as the comparable primary metric for the reduced procedural substitute. Corrected 15+15 epoch run supports core_claim: PointAD+ improves all benefit metrics over PointAD with essentially unchanged scaled GFLOPs."

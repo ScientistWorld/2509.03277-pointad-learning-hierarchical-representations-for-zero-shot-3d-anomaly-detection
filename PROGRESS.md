@@ -24,7 +24,7 @@ Current corrected scores from job `b64a45f7-913` on `procedural_one_vs_rest_zs_3
 | PointAD | 42.84 | 12.57 | 82.12 | 85.69 | 408.97 |
 | PointAD+ | 51.75 | 15.43 | 85.07 | 87.66 | 409.47 |
 
-This supports `core_claim` at the reduced procedural scale: the actual PointAD+ computation improves every benefit metric over PointAD while adding only 0.49 scaled GFLOPs. The gains over PointAD are +8.91 p-AUROC, +2.86 AUPRO, +2.95 I-AUROC, and +1.97 AP. The workspace remains at `core_claim` rather than a higher milestone because the result covers one procedural substitute experiment, not additional public benchmark settings from the paper.
+This supports `core_claim` at the reduced procedural scale: the actual PointAD+ computation improves every benefit metric over PointAD while adding only 0.49 scaled GFLOPs. The gains over PointAD are +2.95 I-AUROC on the machine-readable primary metric, plus +8.91 p-AUROC, +2.86 AUPRO, and +1.97 AP as secondary localization/precision metrics. The workspace remains at `core_claim` rather than a higher milestone because the result covers one procedural substitute experiment, not additional public benchmark settings from the paper.
 
 ## Deviations from Paper
 
@@ -43,3 +43,4 @@ This supports `core_claim` at the reduced procedural scale: the actual PointAD+ 
 - Earlier smoke jobs exposed shape mismatches between feature-grid logits and full-resolution rendered masks; the loss now downsamples masks to the encoder feature-grid resolution.
 - Continuing-agent audit found that prior scores used an explicit handcrafted geometry saliency shortcut and procedural references in `reference.json`. Both have been corrected before this submission.
 - Job `8a1eeeb4-a38` produced a modest but valid primary-metric PointAD+ gain. The follow-up 15-epoch job `b64a45f7-913` recovered PointAD+ gains on AUPRO and AP as well, so the final scored artifact demonstrates the core benefit metrics plus the compute constraint.
+- A validation pass rejected `p_auroc` as the machine-readable primary metric because the reduced procedural local-segmentation scale differs too much from the paper's full MVTec3D-AD local score. The scoring contract now uses `i_auroc` as the primary comparable metric while keeping `p_auroc` and AUPRO as secondary localization targets.

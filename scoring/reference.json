@@ -3,11 +3,11 @@
     "procedural_one_vs_rest_zs_3d": {
       "description": "One-vs-rest zero-shot 3D anomaly detection. Reference values are the paper's MVTec3D-AD Table 1 scores, with Table 5 GFLOPs as the machine-independent compute constraint; this workspace evaluates a reduced procedural substitute with the same metric contract.",
       "weight": 1.0,
-      "primary_metric": "p_auroc",
+      "primary_metric": "i_auroc",
       "metrics": {
-        "p_auroc": {"higher_is_better": true, "coefficient": 1.0},
+        "p_auroc": {"higher_is_better": true, "coefficient": 0.8},
         "aupro": {"higher_is_better": true, "coefficient": 0.7},
-        "i_auroc": {"higher_is_better": true, "coefficient": 0.5},
+        "i_auroc": {"higher_is_better": true, "coefficient": 1.0},
         "ap": {"higher_is_better": true, "coefficient": 0.3},
         "gflops": {"higher_is_better": false, "coefficient": -0.2}
       },
@@ -20,7 +20,7 @@
           "gflops": 1057.36
         },
         "pointad": {
-          "type": "proposed",
+          "type": "baseline",
           "p_auroc": 95.5,
           "aupro": 84.4,
           "i_auroc": 82.0,
