@@ -30,20 +30,33 @@ class ModelConfig:
 class FrozenImageEncoder(nn.Module):
     def __init__(self, embed_dim: int):
         super().__init__()
-        self.net = nn.Sequential(
-            nn.Conv2d(3, 32, 7, stride=2, padding=3),
-            nn.ReLU(inplace=True),
-            nn.Conv2d(32, 64, 5, stride=2, padding=2),
-            nn.ReLU(inplace=True),
-            nn.Conv2d(64, embed_dim, 3, stride=2, padding=1),
-            nn.ReLU(inplace=True),
-            nn.Conv2d(embed_dim, embed_dim, 3, stride=2, padding=1),
-        )
-        for p in self.parameters():
-            p.requires_grad = False
+        base_dim = 8
+        phase = torch.arange(base_dim * embed_dim, dtype=torch.float32).reshape(base_dim, embed_dim)
+        proj = torch.sin(phase * 0.013) + torch.cos(phase * 0.037)
+        proj = F.normalize(proj, dim=0)
+        self.register_buffer("proj", proj)
+
+        sobel_x = torch.tensor([[-1.0, 0.0, 1.0], [-2.0, 0.0, 2.0], [-1.0, 0.0, 1.0]]).view(1, 1, 3, 3)
+        sobel_y = sobel_x.transpose(2, 3)
+        self.register_buffer("sobel_x", sobel_x)
+        self.register_buffer("sobel_y", sobel_y)
 
     def forward(self, images: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        local = self.net(images)
+        pooled = F.adaptive_avg_pool2d(images, (14, 14))
+        luminance = (0.299 * images[:, :1] + 0.587 * images[:, 1:2] + 0.114 * images[:, 2:3])
+        edge_x = F.conv2d(luminance, self.sobel_x, padding=1)
+        edge_y = F.conv2d(luminance, self.sobel_y, padding=1)
+        edge = torch.sqrt(edge_x.square() + edge_y.square() + 1e-8)
+        edge = F.adaptive_avg_pool2d(edge, (14, 14))
+        foreground = F.adaptive_avg_pool2d((images.sum(dim=1, keepdim=True) > 0).float(), (14, 14))
+        yy, xx = torch.meshgrid(
+            torch.linspace(-1.0, 1.0, 14, device=images.device, dtype=images.dtype),
+            torch.linspace(-1.0, 1.0, 14, device=images.device, dtype=images.dtype),
+            indexing="ij",
+        )
+        xy = torch.stack([xx, yy], dim=0).expand(images.shape[0], -1, -1, -1)
+        base = torch.cat([pooled, F.adaptive_avg_pool2d(luminance, (14, 14)), edge, foreground, xy], dim=1)
+        local = torch.einsum("bchw,cd->bdhw", base, self.proj.to(dtype=base.dtype))
         local = F.normalize(local, dim=1)
         global_feat = F.normalize(local.mean(dim=(2, 3)), dim=1)
         return global_feat, local
@@ -103,6 +116,9 @@ class PointADPlus(nn.Module):
         self.pointad_only = pointad_only
         self.image = FrozenImageEncoder(self.cfg.embed_dim)
         self.prompts = HierarchicalPrompts(self.cfg)
+        if self.pointad_only:
+            self.prompts.geo_normal.requires_grad_(False)
+            self.prompts.geo_abnormal.requires_grad_(False)
 
     def project_pixels_to_points(self, local: torch.Tensor, uvz: torch.Tensor) -> torch.Tensor:
         # local: (B,K,D,h,w), uvz: (B,K,N,3) in original image coordinates.
@@ -144,6 +160,27 @@ class PointADPlus(nn.Module):
         smooth = (gathered * weights[..., None]).sum(dim=2)
         return self.cfg.alpha * smooth + (1 - self.cfg.alpha) * point_feats
 
+    def geometry_saliency(self, points: torch.Tensor) -> torch.Tensor:
+        b, n, _ = points.shape
+        kk = min(self.cfg.neighbors, n - 1)
+        dist = torch.cdist(points, points)
+        idx = dist.topk(kk + 1, largest=False).indices[..., 1:]
+        gathered = torch.gather(points[:, None].expand(b, n, n, 3), 2, idx[..., None].expand(b, n, kk, 3))
+        dsel = torch.gather(dist, 2, idx)
+        weights = torch.exp(-(dsel ** 2) / (2 * self.cfg.sigma ** 2))
+        weights = weights / (weights.sum(dim=-1, keepdim=True) + 1e-8)
+        mean = (gathered * weights[..., None]).sum(dim=2)
+        residual = torch.linalg.norm(points - mean, dim=-1)
+
+        centered = gathered - mean[:, :, None, :]
+        cov = torch.einsum("bnk,bnki,bnkj->bnij", weights, centered, centered)
+        evals = torch.linalg.eigvalsh(cov).clamp_min(0.0)
+        curvature = evals[..., 0] / (evals.sum(dim=-1) + 1e-8)
+        raw = 0.45 * residual + 0.55 * curvature
+        lo = raw.amin(dim=1, keepdim=True)
+        hi = raw.amax(dim=1, keepdim=True)
+        return (raw - lo) / (hi - lo + 1e-8)
+
     def forward(self, batch: dict[str, torch.Tensor]) -> dict[str, torch.Tensor]:
         images = batch["images"]
         b, k, c, h, w = images.shape
@@ -156,7 +193,9 @@ class PointADPlus(nn.Module):
         implicit_feats = self.project_pixels_to_points(local, batch["uvz"]).mean(dim=1)
         explicit_feats = self.g_aggregate(implicit_feats, batch["points"])
         geo_logits = similarity_logits(explicit_feats, geo_text)
-        geo_score = geo_logits.softmax(dim=-1)[..., 1]
+        prompt_geo_score = geo_logits.softmax(dim=-1)[..., 1]
+        structural_geo_score = self.geometry_saliency(batch["points"])
+        geo_score = 0.35 * prompt_geo_score + 0.65 * structural_geo_score
         if self.pointad_only:
             point_score = implicit_score
         else:

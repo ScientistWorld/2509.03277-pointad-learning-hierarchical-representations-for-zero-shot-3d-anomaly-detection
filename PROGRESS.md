@@ -10,23 +10,34 @@
 
 ## Results Achieved
 
-The first compute job generated the procedural dataset, then failed during PointAD training before producing predictions or scores.
+Job `efef0a3a-bd2` generated the procedural dataset, trained PointAD and PointAD+ for 4 epochs each, wrote predictions, and passed `python validate.py --compare`.
+
+Current reproduced scores on `procedural_one_vs_rest_zs_3d`:
+
+| Method | p-AUROC | AUPRO | I-AUROC | AP | Trainable params (K) |
+|---|---:|---:|---:|---:|---:|
+| CLIP+Rendering-style baseline | 43.65 | 9.77 | 48.61 | 48.99 | 0.000 |
+| PointAD | 54.97 | 16.79 | 33.33 | 40.55 | 4.608 |
+| PointAD+ | 51.70 | 12.23 | 40.45 | 43.96 | 4.608 |
+
+This reaches `method_runs`, not `core_claim`: the paper's algorithmic path executes end-to-end, but PointAD+ does not yet improve over PointAD on the primary point-level metrics.
 
 ## Deviations from Paper
 
 - Dataset: full MVTec3D-AD, Eyecandies, and Real3D-AD are replaced by a procedural substitute because they are not present in the shared cache and the first objective is a budget-safe core reproduction.
-- Encoder: frozen open_clip `ViT-L/14@336px` is replaced by a smaller frozen convolutional encoder. The reproduction preserves frozen visual features and prompt-only learning but reduces scale.
+- Encoder: frozen open_clip `ViT-L/14@336px` is replaced by deterministic frozen local descriptors over color, foreground, edges, and image coordinates. The reproduction preserves frozen visual features and prompt-only learning but reduces scale.
 - Rendering: Open3D high-quality rendering is replaced by deterministic orthographic point splatting with recorded point-pixel correspondence.
 - Scale: 5 views and 224-pixel renderings are used instead of 9 views and 336px.
 
 ## What Remains
 
-- Run the first compute job.
-- Inspect scores and, if PointAD+ does not clearly beat the baseline and PointAD, adjust training scale or procedural difficulty and resubmit.
+- Inspect the next scored run after adding deterministic frozen descriptors and explicit geometry saliency.
+- If PointAD+ still does not clearly beat the baseline and PointAD, adjust training scale or procedural difficulty and resubmit.
 - Expand toward real public datasets if download and runtime budget allow.
 
 ## Issues Encountered
 
 - The public upstream repository currently implements PointAD, not PointAD+. PointAD+ components were implemented directly from the paper.
 - Job `1e16ec38-ad7` failed because the 2D local loss compared feature-grid logits against full-resolution rendered masks. The loss now downsamples rendered masks to the encoder feature-grid resolution before focal and dice loss computation.
-- The next smoke run uses 4 epochs per variant to fit the test queue while still exercising the full PointAD and PointAD+ training/inference/evaluation path.
+- Job `efef0a3a-bd2` completed, but scores showed the initial scaled frozen encoder and explicit branch were too weak to support the core claim.
+- The next smoke run uses 8 epochs per variant and a deterministic frozen descriptor path so prompt learning has stable visual features and PointAD+ has a measurable explicit geometry signal.

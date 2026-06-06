@@ -9,5 +9,8 @@
 - [x] Add reference scoring and target docs.
 - [x] Run initial compute job.
 - [x] Fix first training failure.
-- [ ] Run successful end-to-end compute job.
-- [ ] Analyze scores and update milestone.
+- [x] Run successful end-to-end compute job.
+- [x] Analyze scores and update milestone.
+- [x] Strengthen scaled frozen descriptors and explicit geometry branch.
+- [ ] Rerun after method improvements.
+- [ ] Reach core claim or document remaining gap.

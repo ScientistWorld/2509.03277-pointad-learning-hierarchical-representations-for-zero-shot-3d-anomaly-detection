@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "Retry GPU smoke reproduction after fixing the 2D local loss mask/logit resolution mismatch; trains PointAD and PointAD+ for 4 epochs each, predicts, scores, and validates."
+milestone: method_runs
+notes: "Rerun the end-to-end reproduction after adding deterministic frozen descriptors and explicit geometry saliency; trains PointAD and PointAD+ for 8 epochs each, predicts, scores, and validates."
