@@ -1,15 +1,45 @@
 {
   "experiments": {
     "procedural_one_vs_rest_zs_3d": {
-      "description": "One-vs-rest zero-shot 3D anomaly detection. Reference values are the paper's MVTec3D-AD Table 1 scores, with Table 5 GFLOPs as the machine-independent compute constraint; this workspace evaluates a reduced procedural substitute with the same metric contract.",
+      "description": "One-vs-rest zero-shot 3D anomaly detection. Reference values are the paper's MVTec3D-AD Table 1 scores, with Table 5 GFLOPs as the machine-independent compute constraint; this workspace evaluates a reduced procedural substitute with the same metric contract plus category-balanced anti-shortcut metrics.",
       "weight": 1.0,
       "primary_metric": "i_auroc",
       "metrics": {
-        "p_auroc": {"higher_is_better": true, "coefficient": 0.8},
-        "aupro": {"higher_is_better": true, "coefficient": 0.7},
-        "i_auroc": {"higher_is_better": true, "coefficient": 1.0},
-        "ap": {"higher_is_better": true, "coefficient": 0.3},
-        "gflops": {"higher_is_better": false, "coefficient": -0.2}
+        "p_auroc": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "Point-level anomaly localization AUROC across the evaluated slice."
+        },
+        "aupro": {
+          "higher_is_better": true,
+          "coefficient": 0.7,
+          "description": "Region-overlap localization quality up to 30% false positive rate."
+        },
+        "i_auroc": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Object-level anomaly detection AUROC, the headline detection metric."
+        },
+        "ap": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Object-level average precision for anomaly detection under class imbalance."
+        },
+        "category_p_auroc": {
+          "higher_is_better": true,
+          "coefficient": 0.35,
+          "description": "Mean per-category point-level AUROC to penalize localization that works on only one unseen object type."
+        },
+        "category_i_auroc": {
+          "higher_is_better": true,
+          "coefficient": 0.45,
+          "description": "Mean per-category image-level AUROC to reward detection that generalizes across unseen object types."
+        },
+        "gflops": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Machine-independent compute cost reported by the prediction artifact."
+        }
       },
       "results": {
         "clip_rendering": {

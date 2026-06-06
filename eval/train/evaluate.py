@@ -52,6 +52,13 @@ def iter_slice(dataset: PointADDataset) -> Iterable[dict[str, object]]:
         yield dataset[idx]
 
 
+def mean_finite(values: Iterable[float]) -> float:
+    arr = np.asarray([v for v in values if np.isfinite(v)], dtype=np.float64)
+    if arr.size == 0:
+        return float("nan")
+    return float(arr.mean())
+
+
 def evaluate_prediction_file(data_root: Path, pred_path: Path) -> tuple[str, dict[str, float]]:
     dataset = PointADDataset(data_root, "test")
     preds = load_predictions(pred_path)
@@ -59,6 +66,7 @@ def evaluate_prediction_file(data_root: Path, pred_path: Path) -> tuple[str, dic
     image_scores = []
     point_labels = []
     point_scores = []
+    by_category: dict[str, dict[str, list[object]]] = defaultdict(lambda: {"image_labels": [], "image_scores": [], "point_labels": [], "point_scores": []})
     methods = set()
     gflops_values = []
 
@@ -79,6 +87,11 @@ def evaluate_prediction_file(data_root: Path, pred_path: Path) -> tuple[str, dic
         image_scores.append(float(rec["image_score"]))
         point_labels.append(y_pts)
         point_scores.append(s_pts)
+        cat_bucket = by_category[str(sample["category"])]
+        cat_bucket["image_labels"].append(y_img)
+        cat_bucket["image_scores"].append(float(rec["image_score"]))
+        cat_bucket["point_labels"].append(y_pts)
+        cat_bucket["point_scores"].append(s_pts)
         gflops_values.append(float(rec["gflops"]))
 
     if len(methods) > 1:
@@ -95,6 +108,20 @@ def evaluate_prediction_file(data_root: Path, pred_path: Path) -> tuple[str, dic
         "aupro": au_pro(point_labels, point_scores),
         "i_auroc": safe_roc_auc(y_img_arr, s_img_arr),
         "ap": safe_ap(y_img_arr, s_img_arr),
+        "category_p_auroc": mean_finite(
+            safe_roc_auc(
+                np.concatenate(bucket["point_labels"]),  # type: ignore[arg-type]
+                np.concatenate(bucket["point_scores"]),  # type: ignore[arg-type]
+            )
+            for bucket in by_category.values()
+        ),
+        "category_i_auroc": mean_finite(
+            safe_roc_auc(
+                np.asarray(bucket["image_labels"], dtype=np.uint8),
+                np.asarray(bucket["image_scores"], dtype=np.float32),
+            )
+            for bucket in by_category.values()
+        ),
         "gflops": float(np.mean(gflops_values)),
     }
     return next(iter(methods)), metrics
@@ -117,6 +144,7 @@ def main() -> None:
     scores = {
         "experiments": {
             EXPERIMENT: {
+                "slice": SLICE,
                 "results": results,
             }
         }
