@@ -1,0 +1,130 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from collections import defaultdict
+from pathlib import Path
+from typing import Iterable
+
+import numpy as np
+
+from data.dataset import PointADDataset
+from eval.metrics import au_pro, safe_ap, safe_roc_auc
+
+
+EXPERIMENT = "procedural_one_vs_rest_zs_3d"
+SLICE = "train"
+SPLIT_SALT = "procedural_one_vs_rest_zs_3d_eval_split_v1"
+
+
+def load_predictions(path: Path) -> dict[str, dict[str, object]]:
+    preds: dict[str, dict[str, object]] = {}
+    if not path.exists():
+        raise FileNotFoundError(path)
+    with path.open() as f:
+        for line in f:
+            if line.strip():
+                rec = json.loads(line)
+                preds[str(rec["id"])] = rec
+    return preds
+
+
+def stable_key(sample_id: str) -> str:
+    return hashlib.sha256(f"{SPLIT_SALT}:{sample_id}".encode("utf-8")).hexdigest()
+
+
+def selected_indices(dataset: PointADDataset) -> list[int]:
+    groups: dict[tuple[str, int], list[tuple[str, int]]] = defaultdict(list)
+    for idx, meta in enumerate(dataset.samples):
+        groups[(str(meta["category"]), int(meta["label"]))].append((str(meta["id"]), idx))
+
+    selected: list[int] = []
+    for items in groups.values():
+        ordered = sorted(items, key=lambda item: stable_key(item[0]))
+        cutoff = len(ordered) // 2
+        selected.extend(idx for _, idx in ordered[:cutoff])
+    return sorted(selected)
+
+
+def iter_slice(dataset: PointADDataset) -> Iterable[dict[str, object]]:
+    for idx in selected_indices(dataset):
+        yield dataset[idx]
+
+
+def evaluate_prediction_file(data_root: Path, pred_path: Path) -> tuple[str, dict[str, float]]:
+    dataset = PointADDataset(data_root, "test")
+    preds = load_predictions(pred_path)
+    image_labels = []
+    image_scores = []
+    point_labels = []
+    point_scores = []
+    methods = set()
+    gflops_values = []
+
+    for sample in iter_slice(dataset):
+        sid = str(sample["id"])
+        if sid not in preds:
+            raise KeyError(f"missing {SLICE} prediction for {sid} in {pred_path}")
+        rec = preds[sid]
+        methods.add(str(rec["method"]))
+        if "gflops" not in rec:
+            raise KeyError(f"{sid}: missing machine-independent constraint metric 'gflops'")
+        y_img = int(sample["image_label"].item())
+        y_pts = sample["point_labels"].numpy().astype(np.uint8)
+        s_pts = np.asarray(rec["point_scores"], dtype=np.float32)
+        if len(s_pts) != len(y_pts):
+            raise ValueError(f"{sid}: expected {len(y_pts)} point scores, got {len(s_pts)}")
+        image_labels.append(y_img)
+        image_scores.append(float(rec["image_score"]))
+        point_labels.append(y_pts)
+        point_scores.append(s_pts)
+        gflops_values.append(float(rec["gflops"]))
+
+    if len(methods) > 1:
+        raise ValueError(f"{pred_path} contains multiple method names: {sorted(methods)}")
+    if not methods:
+        raise ValueError(f"{pred_path} contains no scored {SLICE} predictions")
+
+    y_img_arr = np.asarray(image_labels)
+    s_img_arr = np.asarray(image_scores)
+    y_pts_arr = np.concatenate(point_labels)
+    s_pts_arr = np.concatenate(point_scores)
+    metrics = {
+        "p_auroc": safe_roc_auc(y_pts_arr, s_pts_arr),
+        "aupro": au_pro(point_labels, point_scores),
+        "i_auroc": safe_roc_auc(y_img_arr, s_img_arr),
+        "ap": safe_ap(y_img_arr, s_img_arr),
+        "gflops": float(np.mean(gflops_values)),
+    }
+    return next(iter(methods)), metrics
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", default="data/procedural_3dad")
+    parser.add_argument("--predictions", nargs="+", required=True)
+    parser.add_argument("--out", default="scoring/scores_train.json")
+    args = parser.parse_args()
+
+    results: dict[str, dict[str, float]] = {}
+    for pred in args.predictions:
+        method, metrics = evaluate_prediction_file(Path(args.data), Path(pred))
+        if method in results:
+            raise ValueError(f"duplicate prediction files for method {method!r}")
+        results[method] = metrics
+
+    scores = {
+        "experiments": {
+            EXPERIMENT: {
+                "results": results,
+            }
+        }
+    }
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out).write_text(json.dumps(scores, indent=2))
+    print(json.dumps(scores, indent=2))
+
+
+if __name__ == "__main__":
+    main()
