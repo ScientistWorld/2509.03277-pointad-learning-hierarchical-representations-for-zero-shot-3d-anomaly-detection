@@ -18,5 +18,6 @@
 - [x] Rerun after PointAD+ objective rebalance.
 - [x] Remove synthetic anomaly-color shortcut from procedural data.
 - [x] Calibrate explicit geometry saliency without per-sample max normalization.
-- [ ] Rerun on geometry-only procedural defects.
-- [ ] Reach core claim or document remaining gap.
+- [x] Rerun on geometry-only procedural defects.
+- [x] Reach core claim or document remaining gap.
+- [x] Package final action and progress notes.

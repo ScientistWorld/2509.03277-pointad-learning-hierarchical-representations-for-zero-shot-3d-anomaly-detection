@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 1
 test: true
-milestone: method_runs
-notes: "Rerun on regenerated geometry-only procedural defects after removing anomaly-color leakage and calibrating explicit geometry saliency; trains both variants for 12 epochs, predicts, scores, and validates."
+milestone: core_claim
+notes: "Core claim reproduced on the geometry-only procedural benchmark: PointAD+ beats PointAD and the rendering baseline on point/image metrics while reporting prompt-scale trainable parameters."

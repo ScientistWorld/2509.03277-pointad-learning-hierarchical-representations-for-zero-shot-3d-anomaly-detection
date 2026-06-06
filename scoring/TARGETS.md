@@ -9,4 +9,4 @@ Primary target:
 Secondary targets:
 
 - Improve `aupro`, `i_auroc`, and `ap`.
-- Keep `trainable_params_k` low. The paper's claim is not just better detection; it is better zero-shot 3D anomaly detection by learning small prompts while the visual encoder remains frozen.
+- Keep `trainable_params_k` low. This is a constraint metric: future improvements should not simply train a larger detector or unfreeze the visual encoder. The paper's claim is better zero-shot 3D anomaly detection from small learned prompts while the visual encoder remains frozen.

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -35,3 +35,9 @@
 - Warm-started PointAD+ narrowed the point-level gap but still lagged PointAD: 72.35 p-AUROC versus 73.42 p-AUROC.
 - Removed synthetic red anomaly coloring from the procedural renderings and strengthened geometric defects so the substitute benchmark tests 3D anomaly localization rather than colored label leakage.
 - Replaced per-sample geometry min/max normalization with fixed-scale saliency calibration to reduce false positives on normal point clouds.
+
+### [2026-06-06 07:05] - core_claim
+- Reviewed successful job `9748bc56-02b`.
+- On the geometry-only procedural benchmark, PointAD+ outperformed PointAD and the rendering baseline on point-level and image-level metrics.
+- Final reproduced point metrics: PointAD+ 69.24 p-AUROC / 34.11 AUPRO, PointAD 51.79 / 19.08, CLIP+Rendering-style baseline 48.51 / 16.03.
+- Constraint metric is measured: PointAD+ uses 4.608K trainable parameters, versus PointAD's 2.304K and the frozen rendering baseline's 0K.
