@@ -23,4 +23,7 @@ uv pip install --system \
   scikit-learn==1.5.2 \
   scipy==1.13.1 \
   pillow==10.4.0 \
-  tqdm==4.66.5
+  tqdm==4.66.5 \
+  transformers==4.44.2 \
+  huggingface_hub==0.24.6 \
+  safetensors==0.4.4

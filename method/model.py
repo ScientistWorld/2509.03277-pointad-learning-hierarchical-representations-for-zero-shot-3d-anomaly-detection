@@ -1,16 +1,16 @@
 """Scaled PointAD/PointAD+ models.
 
-This implementation preserves the paper's computational structure: frozen
-image/text encoders, learnable normal/abnormal prompts, multi-view rendering
+The paper's core computation is preserved here: frozen CLIP image/text
+encoders, learnable normal/abnormal prompts, multi-view point-pixel
 correspondence, implicit point aggregation, geometry-aware G-aggregation, and
-cross-hierarchy alignment. The encoders are smaller than CLIP ViT-L/14@336px
-so the benchmark can run in the available budget.
+cross-hierarchy alignment. The public benchmark scale is reduced, but the
+feature source is still CLIP rather than a trained substitute.
 """
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
+from pathlib import Path
 
 import torch
 from torch import nn
@@ -19,75 +19,101 @@ import torch.nn.functional as F
 
 @dataclass(frozen=True)
 class ModelConfig:
-    embed_dim: int = 96
+    embed_dim: int = 768
     prompt_len: int = 12
     neighbors: int = 10
     alpha: float = 0.5
     sigma: float = 1.0
     image_size: int = 224
+    clip_model_path: str = "data/downloads/clip-vit-large-patch14"
 
 
-class FrozenImageEncoder(nn.Module):
-    def __init__(self, embed_dim: int):
+class FrozenCLIPBackbone(nn.Module):
+    def __init__(self, cfg: ModelConfig):
         super().__init__()
-        base_dim = 8
-        phase = torch.arange(base_dim * embed_dim, dtype=torch.float32).reshape(base_dim, embed_dim)
-        proj = torch.sin(phase * 0.013) + torch.cos(phase * 0.037)
-        proj = F.normalize(proj, dim=0)
-        self.register_buffer("proj", proj)
+        try:
+            from transformers import CLIPModel, CLIPTokenizer
+        except ImportError as exc:  # pragma: no cover - caught in container setup smoke tests.
+            raise ImportError("PointAD+ CLIP mode requires transformers; install via environment/setup.sh") from exc
+        model_path = Path(cfg.clip_model_path)
+        if not model_path.exists():
+            raise FileNotFoundError(f"missing CLIP weights at {model_path}; run scripts/download.sh before compute jobs")
+        self.model = CLIPModel.from_pretrained(str(model_path), local_files_only=True)
+        self.tokenizer = CLIPTokenizer.from_pretrained(str(model_path), local_files_only=True)
+        self.model.eval()
+        for param in self.model.parameters():
+            param.requires_grad_(False)
+        self.register_buffer("mean", torch.tensor([0.48145466, 0.4578275, 0.40821073]).view(1, 3, 1, 1))
+        self.register_buffer("std", torch.tensor([0.26862954, 0.26130258, 0.27577711]).view(1, 3, 1, 1))
 
-        sobel_x = torch.tensor([[-1.0, 0.0, 1.0], [-2.0, 0.0, 2.0], [-1.0, 0.0, 1.0]]).view(1, 1, 3, 3)
-        sobel_y = sobel_x.transpose(2, 3)
-        self.register_buffer("sobel_x", sobel_x)
-        self.register_buffer("sobel_y", sobel_y)
+    @property
+    def embed_dim(self) -> int:
+        return int(self.model.config.projection_dim)
 
-    def forward(self, images: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        pooled = F.adaptive_avg_pool2d(images, (14, 14))
-        luminance = (0.299 * images[:, :1] + 0.587 * images[:, 1:2] + 0.114 * images[:, 2:3])
-        edge_x = F.conv2d(luminance, self.sobel_x, padding=1)
-        edge_y = F.conv2d(luminance, self.sobel_y, padding=1)
-        edge = torch.sqrt(edge_x.square() + edge_y.square() + 1e-8)
-        edge = F.adaptive_avg_pool2d(edge, (14, 14))
-        foreground = F.adaptive_avg_pool2d((images.sum(dim=1, keepdim=True) > 0).float(), (14, 14))
-        yy, xx = torch.meshgrid(
-            torch.linspace(-1.0, 1.0, 14, device=images.device, dtype=images.dtype),
-            torch.linspace(-1.0, 1.0, 14, device=images.device, dtype=images.dtype),
-            indexing="ij",
+    @property
+    def text_hidden_dim(self) -> int:
+        return int(self.model.config.text_config.hidden_size)
+
+    def encode_image(self, images: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        pixel_values = (images - self.mean.to(images.device, images.dtype)) / self.std.to(images.device, images.dtype)
+        with torch.no_grad():
+            out = self.model.vision_model(pixel_values=pixel_values, return_dict=True)
+            pooled = out.pooler_output
+            tokens = out.last_hidden_state[:, 1:]
+            global_feat = self.model.visual_projection(pooled)
+            local = self.model.visual_projection(tokens)
+        side = int(tokens.shape[1] ** 0.5)
+        local = local.reshape(images.shape[0], side, side, self.embed_dim).permute(0, 3, 1, 2)
+        return F.normalize(global_feat, dim=-1), F.normalize(local, dim=1)
+
+    def encode_prompt(self, context: torch.Tensor, phrase: str) -> torch.Tensor:
+        tokenized = self.tokenizer(phrase, padding=False, return_tensors="pt")
+        ids = tokenized.input_ids.to(context.device)
+        suffix_ids = ids[:, 1:]
+        tok = self.model.text_model.embeddings.token_embedding
+        bos = tok(ids[:, :1])
+        suffix = tok(suffix_ids)
+        inputs = torch.cat([bos, context.unsqueeze(0), suffix], dim=1)
+        seq_len = inputs.shape[1]
+        pos_ids = torch.arange(seq_len, device=context.device).unsqueeze(0)
+        pos = self.model.text_model.embeddings.position_embedding(pos_ids)
+        hidden = inputs + pos
+        attention_mask = torch.ones((1, seq_len), dtype=torch.long, device=context.device)
+        from transformers.modeling_attn_mask_utils import _create_4d_causal_attention_mask
+        causal = _create_4d_causal_attention_mask((1, seq_len), hidden.dtype, device=context.device)
+        enc = self.model.text_model.encoder(
+            inputs_embeds=hidden,
+            attention_mask=None,
+            causal_attention_mask=causal,
+            return_dict=True,
         )
-        xy = torch.stack([xx, yy], dim=0).expand(images.shape[0], -1, -1, -1)
-        base = torch.cat([pooled, F.adaptive_avg_pool2d(luminance, (14, 14)), edge, foreground, xy], dim=1)
-        local = torch.einsum("bchw,cd->bdhw", base, self.proj.to(dtype=base.dtype))
-        local = F.normalize(local, dim=1)
-        global_feat = F.normalize(local.mean(dim=(2, 3)), dim=1)
-        return global_feat, local
+        last = self.model.text_model.final_layer_norm(enc.last_hidden_state)
+        eos_index = attention_mask.sum(dim=-1) - 1
+        pooled = last[torch.arange(last.shape[0], device=context.device), eos_index]
+        text = self.model.text_projection(pooled)
+        return F.normalize(text.squeeze(0), dim=-1)
 
 
 class HierarchicalPrompts(nn.Module):
-    def __init__(self, cfg: ModelConfig):
+    def __init__(self, cfg: ModelConfig, clip: FrozenCLIPBackbone):
         super().__init__()
-        self.render_normal = nn.Parameter(torch.randn(cfg.prompt_len, cfg.embed_dim) * 0.02)
-        self.render_abnormal = nn.Parameter(torch.randn(cfg.prompt_len, cfg.embed_dim) * 0.02)
-        self.geo_normal = nn.Parameter(torch.randn(cfg.prompt_len, cfg.embed_dim) * 0.02)
-        self.geo_abnormal = nn.Parameter(torch.randn(cfg.prompt_len, cfg.embed_dim) * 0.02)
-        # Fixed token anchors approximate the paper's object-agnostic text words:
-        # object, damaged object, point cloud, damaged point cloud.
-        anchors = torch.randn(4, cfg.embed_dim)
-        anchors = F.normalize(anchors, dim=1)
-        self.register_buffer("anchors", anchors)
-
-    def _encode(self, prompt: torch.Tensor, anchor: torch.Tensor) -> torch.Tensor:
-        return F.normalize(prompt.mean(dim=0) + anchor, dim=0)
+        self.clip = clip
+        hidden = clip.text_hidden_dim
+        self.render_normal = nn.Parameter(torch.randn(cfg.prompt_len, hidden) * 0.02)
+        self.render_abnormal = nn.Parameter(torch.randn(cfg.prompt_len, hidden) * 0.02)
+        self.geo_normal = nn.Parameter(torch.randn(cfg.prompt_len, hidden) * 0.02)
+        self.geo_abnormal = nn.Parameter(torch.randn(cfg.prompt_len, hidden) * 0.02)
 
     def render_text(self) -> torch.Tensor:
         return torch.stack([
-            self._encode(self.render_normal, self.anchors[0]),
-            self._encode(self.render_abnormal, self.anchors[1]),
+            self.clip.encode_prompt(self.render_normal, "object"),
+            self.clip.encode_prompt(self.render_abnormal, "damaged object"),
         ])
 
     def geo_text(self) -> torch.Tensor:
         return torch.stack([
-            self._encode(self.geo_normal, self.anchors[2]),
-            self._encode(self.geo_abnormal, self.anchors[3]),
+            self.clip.encode_prompt(self.geo_normal, "point cloud"),
+            self.clip.encode_prompt(self.geo_abnormal, "damaged point cloud"),
         ])
 
 
@@ -114,8 +140,8 @@ class PointADPlus(nn.Module):
         super().__init__()
         self.cfg = cfg or ModelConfig()
         self.pointad_only = pointad_only
-        self.image = FrozenImageEncoder(self.cfg.embed_dim)
-        self.prompts = HierarchicalPrompts(self.cfg)
+        self.clip = FrozenCLIPBackbone(self.cfg)
+        self.prompts = HierarchicalPrompts(self.cfg, self.clip)
         if self.pointad_only:
             self.prompts.geo_normal.requires_grad_(False)
             self.prompts.geo_abnormal.requires_grad_(False)
@@ -182,7 +208,7 @@ class PointADPlus(nn.Module):
     def forward(self, batch: dict[str, torch.Tensor]) -> dict[str, torch.Tensor]:
         images = batch["images"]
         b, k, c, h, w = images.shape
-        global_feat, local = self.image(images.reshape(b * k, c, h, w))
+        global_feat, local = self.clip.encode_image(images.reshape(b * k, c, h, w))
         global_feat = global_feat.reshape(b, k, -1)
         local = local.reshape(b, k, local.shape[1], local.shape[2], local.shape[3])
         render_text = self.prompts.render_text()

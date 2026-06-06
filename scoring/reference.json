@@ -25,7 +25,7 @@
           "aupro": 84.4,
           "i_auroc": 82.0,
           "ap": 94.2,
-          "trainable_params_k": 2.304
+          "trainable_params_k": 18.432
         },
         "pointad_plus": {
           "type": "proposed",
@@ -33,7 +33,7 @@
           "aupro": 88.7,
           "i_auroc": 82.5,
           "ap": 94.8,
-          "trainable_params_k": 4.608
+          "trainable_params_k": 36.864
         }
       }
     }

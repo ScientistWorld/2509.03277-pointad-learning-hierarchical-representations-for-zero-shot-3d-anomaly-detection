@@ -1,8 +1,13 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: method_runs**
 
 ## Progress Log
+
+### [2026-06-06 06:12] - method_runs
+- Continuing-agent audit found the prior `core_claim` implementation used handcrafted frozen descriptors in place of CLIP.
+- Replaced the descriptor stand-in with frozen Hugging Face CLIP image/text encoders and CLIP text-transformer prompt encoding while preserving PointAD/PointAD+ projection, MIL losses, G-aggregation, and cross-hierarchy alignment.
+- Prepared a compact GPU smoke job to validate the corrected CLIP-based method before restoring `core_claim`.
 
 ### [2026-06-06 00:00] - none
 - Started from a partially initialized workspace and audited the paper, implementation, scripts, scores, and validation state.

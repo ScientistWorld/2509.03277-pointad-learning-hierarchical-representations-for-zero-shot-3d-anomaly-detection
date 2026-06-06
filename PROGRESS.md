@@ -4,7 +4,7 @@
 
 - Paper analysis is complete enough for the core claim.
 - A scaled procedural 3D-AD dataset generator is implemented in `data/`.
-- `method/` implements PointAD and PointAD+ with frozen image features, learnable hierarchical prompts, implicit point projection, G-aggregation, and cross-hierarchy alignment.
+- `method/` implements PointAD and PointAD+ with frozen CLIP image/text encoders, learnable hierarchical prompts encoded by CLIP's text transformer, implicit point projection, G-aggregation, and cross-hierarchy alignment.
 - `baseline/` implements a CLIP+Rendering-style baseline.
 - `eval/` scores prediction artifacts without importing `method/`.
 
@@ -25,7 +25,7 @@ This reaches `core_claim`: the implemented PointAD+ computation outperforms both
 ## Deviations from Paper
 
 - Dataset: full MVTec3D-AD, Eyecandies, and Real3D-AD are replaced by a procedural substitute because they are not present in the shared cache and the first objective is a budget-safe core reproduction. The current generator uses geometric defects without coloring anomaly pixels red, avoiding label leakage through the rendered views.
-- Encoder: frozen open_clip `ViT-L/14@336px` is replaced by deterministic frozen local descriptors over color, foreground, edges, and image coordinates. The reproduction preserves frozen visual features and prompt-only learning but reduces scale.
+- Encoder: the continuing-agent audit replaced the previous deterministic descriptor stand-in with frozen Hugging Face `openai/clip-vit-large-patch14`. This is still scaled from the paper's 336px setting, but it now uses the paper's CLIP feature source and CLIP text prompt encoding.
 - Rendering: Open3D high-quality rendering is replaced by deterministic orthographic point splatting with recorded point-pixel correspondence.
 - Scale: 5 views and 224-pixel renderings are used instead of 9 views and 336px.
 
