@@ -1,26 +1,22 @@
 #!/bin/bash
 set -euo pipefail
 
-# Estimated download size: 1.7 GB.
-# Estimated disk usage after extraction: 6.4 GB.
-# The procedural dataset is generated locally. Frozen CLIP weights are fetched
-# ahead of compute jobs because compute nodes have no internet.
+# Fetches every external artifact and builds the generated data.
+# Estimated download: ~1.7 GB (frozen CLIP ViT-L/14@336, the paper's backbone).
+# Compute nodes have no internet: run this before submitting jobs.
 
 cd "$(dirname "$0")/.."
 mkdir -p data/downloads
 
-if [ ! -e data/downloads/clip-vit-large-patch14 ]; then
-  huggingface-cli download openai/clip-vit-large-patch14 \
-    --local-dir data/downloads/clip-vit-large-patch14 \
-    --local-dir-use-symlinks False
+if [ ! -f data/downloads/clip-vit-large-patch14-336/config.json ]; then
+  huggingface-cli download openai/clip-vit-large-patch14-336 \
+    --local-dir data/downloads/clip-vit-large-patch14-336 \
+    --local-dir-use-symlinks False \
+    --include "*.json" "*.txt" "pytorch_model.bin"
 fi
 
-if [ ! -f data/procedural_3dad/manifest.json ] || ! find data/procedural_3dad -maxdepth 1 -name '*.npz' -print -quit | grep -q .; then
-  python -m data.procedural_3dad \
-    --out data/procedural_3dad \
-    --train-per-category "${TRAIN_PER_CATEGORY:-24}" \
-    --test-per-category "${TEST_PER_CATEGORY:-24}" \
-    --points "${POINTS_PER_CLOUD:-1400}" \
-    --image-size 224 \
-    --views 5
+# Auxiliary (train) and validation clouds are generated from data/procedural_3dad.py.
+# The unlabeled hidden-test clouds ship with the repository in data/test_inputs/.
+if [ ! -f data/procedural_3dad/manifest.json ]; then
+  python -m data.procedural_3dad --out data/procedural_3dad
 fi

@@ -1,152 +1,211 @@
-"""Scaled PointAD/PointAD+ models.
+"""PointAD / PointAD+ (zero-shot 3D anomaly detection with CLIP).
 
-The paper's core computation is preserved here: frozen CLIP image/text
-encoders, learnable normal/abnormal prompts, multi-view point-pixel
-correspondence, implicit point aggregation, geometry-aware G-aggregation, and
-cross-hierarchy alignment. The public benchmark scale is reduced, but the
-feature source is still CLIP rather than a trained substitute.
+Implements the paper's computation:
+
+* frozen CLIP ViT-L/14@336 vision and text encoders; the local (patch) features
+  use the AnomalyCLIP-style DPAM refinement ("V-V" attention path in the last
+  19 blocks, no FFN, then ``ln_post`` and the visual projection), as the paper
+  states it follows [16] to improve local visual semantics without changing
+  CLIP's parameters;
+* object-agnostic learnable prompts: rendering prompts
+  ``[V]x12 object`` / ``[W]x12 damaged object`` and geometry prompts
+  ``[V]x12 point cloud`` / ``[W]x12 damaged point cloud``;
+* rendering layer (PointAD): pixel anomaly maps Seg(g^r, f^m) upsampled
+  bilinearly to the rendering size (Eq. 9), projected back to points through
+  the point-pixel correspondence and averaged over the views in which a point
+  is visible (Eq. 10); hybrid loss = 3D global MIL CE (Eq. 6) + 3D local Dice
+  (Eq. 11) + per-view 2D global CE (Eq. 12) + 2D local focal + Dice (Eq. 13);
+* geometry layer (PointAD+): explicit point features = mean of the point's
+  pixel features over its visible views (Eq. 3), G-aggregation with k=10
+  Euclidean neighbours, Gaussian kernel sigma=1, alpha=0.5 (Eqs. 4-5), geometry
+  segmentation (Eqs. 15-16) and Dice loss (Eq. 17); cross-hierarchy symmetric
+  contrastive alignment of the prompts (Eq. 18);
+* inference: A^m = G_sigma(0.5 S_a + 0.5 T_a) (PointAD: G_sigma(S_a)),
+  A^s = 0.5 * mean_k P(g, f^(k)) + 0.5 * max(A^m).
+
+The vision encoder is frozen and only text-side prompts are learned, so the
+visual features of each training cloud are computed once per training run and
+reused in every epoch (identical math, far less compute).
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import torch
-from torch import nn
 import torch.nn.functional as F
+from torch import nn
 
 
 @dataclass(frozen=True)
 class ModelConfig:
-    embed_dim: int = 768
     prompt_len: int = 12
     neighbors: int = 10
     alpha: float = 0.5
     sigma: float = 1.0
-    image_size: int = 224
-    clip_model_path: str = "data/downloads/clip-vit-large-patch14"
+    image_size: int = 336
+    temperature: float = 0.07
+    local_mode: str = "vv"          # "vv" (DPAM, paper), "plain" (ln_post+proj), "raw" (proj only)
+    vv_layers: int = 19             # AnomalyCLIP DPAM_layer=20 -> last 19 blocks
+    smooth_k: int = 16              # G_sigma: neighbours used by the point-level Gaussian filter
+    smooth_scale: float = 2.0       # G_sigma bandwidth in units of the mean nearest-neighbour spacing
+    clip_model_path: str = "data/downloads/clip-vit-large-patch14-336"
 
-
-def estimate_gflops(variant: str, image_size: int = 224, views: int = 5) -> float:
-    """Scale Table 5 GFLOPs by rendered-view count and image area.
-
-    The paper reports GFLOPs for 9 views at 336x336. This keeps the constraint
-    metric machine-independent while reflecting the reduced reproduction scale.
-    """
-    table5 = {
-        "clip_rendering": 1057.36,
-        "pointad": 1656.34,
-        "pointad_plus": 1658.34,
-    }
-    return table5[variant] * (views / 9.0) * ((image_size / 336.0) ** 2)
+    def to_dict(self) -> dict:
+        return asdict(self)
 
 
 class FrozenCLIPBackbone(nn.Module):
     def __init__(self, cfg: ModelConfig):
         super().__init__()
-        try:
-            from transformers import CLIPModel, CLIPTokenizer
-        except ImportError as exc:  # pragma: no cover - caught in container setup smoke tests.
-            raise ImportError("PointAD+ CLIP mode requires transformers; install via environment/setup.sh") from exc
-        model_path = Path(cfg.clip_model_path)
-        if not model_path.exists():
-            raise FileNotFoundError(f"missing CLIP weights at {model_path}; run scripts/download.sh before compute jobs")
-        self.model = CLIPModel.from_pretrained(str(model_path), local_files_only=True)
-        self.tokenizer = CLIPTokenizer.from_pretrained(str(model_path), local_files_only=True)
+        from transformers import CLIPModel, CLIPTokenizer
+
+        path = Path(cfg.clip_model_path)
+        if not path.exists():
+            raise FileNotFoundError(f"missing CLIP weights at {path}; run scripts/download.sh first")
+        self.cfg = cfg
+        self.model = CLIPModel.from_pretrained(str(path), local_files_only=True, attn_implementation="eager")
+        self.tokenizer = CLIPTokenizer.from_pretrained(str(path), local_files_only=True)
         self.model.eval()
-        for param in self.model.parameters():
-            param.requires_grad_(False)
+        for p in self.model.parameters():
+            p.requires_grad_(False)
         self.register_buffer("mean", torch.tensor([0.48145466, 0.4578275, 0.40821073]).view(1, 3, 1, 1))
         self.register_buffer("std", torch.tensor([0.26862954, 0.26130258, 0.27577711]).view(1, 3, 1, 1))
-
-    @property
-    def embed_dim(self) -> int:
-        return int(self.model.config.projection_dim)
+        self._token_cache: dict[str, torch.Tensor] = {}
 
     @property
     def text_hidden_dim(self) -> int:
         return int(self.model.config.text_config.hidden_size)
 
+    @torch.no_grad()
     def encode_image(self, images: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        pixel_values = (images - self.mean.to(images.device, images.dtype)) / self.std.to(images.device, images.dtype)
-        with torch.no_grad():
-            out = self.model.vision_model(pixel_values=pixel_values, return_dict=True)
-            pooled = out.pooler_output
-            tokens = out.last_hidden_state[:, 1:]
-            global_feat = self.model.visual_projection(pooled)
-            local = self.model.visual_projection(tokens)
-        side = int(tokens.shape[1] ** 0.5)
-        local = local.reshape(images.shape[0], side, side, self.embed_dim).permute(0, 3, 1, 2)
+        """images (B,3,S,S) in [0,1] -> global (B,D) and local (B,D,h,w), both L2-normalised."""
+        vm = self.model.vision_model
+        x = (images - self.mean.to(images)) / self.std.to(images)
+        x = vm.pre_layrnorm(vm.embeddings(x))
+        layers = vm.encoder.layers
+        start = len(layers) - self.cfg.vv_layers if self.cfg.local_mode == "vv" else len(layers)
+        x_vv = None
+        for i, layer in enumerate(layers):
+            if i >= start:
+                attn = layer.self_attn
+                h = layer.layer_norm1(x)
+                bsz, tlen, dim = h.shape
+                v = attn.v_proj(h).view(bsz, tlen, attn.num_heads, attn.head_dim).transpose(1, 2)
+                w = torch.softmax(torch.matmul(v, v.transpose(-2, -1)) * attn.scale, dim=-1)
+                vv = attn.out_proj(torch.matmul(w, v).transpose(1, 2).reshape(bsz, tlen, dim))
+                x_vv = (x if x_vv is None else x_vv) + vv  # V-V path: no FFN
+            x = layer(x, None, None)[0]                    # original path, unchanged
+        proj = self.model.visual_projection
+        global_feat = proj(vm.post_layernorm(x[:, 0]))
+        if self.cfg.local_mode == "vv":
+            tokens = proj(vm.post_layernorm(x_vv[:, 1:]))
+        elif self.cfg.local_mode == "plain":
+            tokens = proj(vm.post_layernorm(x[:, 1:]))
+        elif self.cfg.local_mode == "raw":
+            tokens = proj(x[:, 1:])
+        else:
+            raise ValueError(self.cfg.local_mode)
+        side = int(round(tokens.shape[1] ** 0.5))
+        local = tokens.reshape(images.shape[0], side, side, -1).permute(0, 3, 1, 2)
         return F.normalize(global_feat, dim=-1), F.normalize(local, dim=1)
 
     def encode_prompt(self, context: torch.Tensor, phrase: str) -> torch.Tensor:
-        tokenized = self.tokenizer(phrase, padding=False, return_tensors="pt")
-        ids = tokenized.input_ids.to(context.device)
-        suffix_ids = ids[:, 1:]
-        tok = self.model.text_model.embeddings.token_embedding
-        bos = tok(ids[:, :1])
-        suffix = tok(suffix_ids)
-        inputs = torch.cat([bos, context.unsqueeze(0), suffix], dim=1)
-        seq_len = inputs.shape[1]
-        pos_ids = torch.arange(seq_len, device=context.device).unsqueeze(0)
-        pos = self.model.text_model.embeddings.position_embedding(pos_ids)
-        hidden = inputs + pos
-        attention_mask = torch.ones((1, seq_len), dtype=torch.long, device=context.device)
         from transformers.modeling_attn_mask_utils import _create_4d_causal_attention_mask
+
+        if phrase not in self._token_cache:
+            self._token_cache[phrase] = self.tokenizer(phrase, padding=False, return_tensors="pt").input_ids
+        ids = self._token_cache[phrase].to(context.device)
+        tok = self.model.text_model.embeddings.token_embedding
+        inputs = torch.cat([tok(ids[:, :1]), context.unsqueeze(0), tok(ids[:, 1:])], dim=1)
+        seq_len = inputs.shape[1]
+        pos = self.model.text_model.embeddings.position_embedding(torch.arange(seq_len, device=context.device)[None])
+        hidden = inputs + pos
         causal = _create_4d_causal_attention_mask((1, seq_len), hidden.dtype, device=context.device)
-        enc = self.model.text_model.encoder(
-            inputs_embeds=hidden,
-            attention_mask=None,
-            causal_attention_mask=causal,
-            return_dict=True,
-        )
+        enc = self.model.text_model.encoder(inputs_embeds=hidden, attention_mask=None, causal_attention_mask=causal, return_dict=True)
         last = self.model.text_model.final_layer_norm(enc.last_hidden_state)
-        eos_index = attention_mask.sum(dim=-1) - 1
-        pooled = last[torch.arange(last.shape[0], device=context.device), eos_index]
-        text = self.model.text_projection(pooled)
+        text = self.model.text_projection(last[:, -1])  # EOS token is last
         return F.normalize(text.squeeze(0), dim=-1)
 
 
 class HierarchicalPrompts(nn.Module):
-    def __init__(self, cfg: ModelConfig, clip: FrozenCLIPBackbone):
+    def __init__(self, cfg: ModelConfig, hidden: int):
         super().__init__()
-        self.clip = clip
-        hidden = clip.text_hidden_dim
         self.render_normal = nn.Parameter(torch.randn(cfg.prompt_len, hidden) * 0.02)
         self.render_abnormal = nn.Parameter(torch.randn(cfg.prompt_len, hidden) * 0.02)
         self.geo_normal = nn.Parameter(torch.randn(cfg.prompt_len, hidden) * 0.02)
         self.geo_abnormal = nn.Parameter(torch.randn(cfg.prompt_len, hidden) * 0.02)
 
-    def render_text(self) -> torch.Tensor:
-        return torch.stack([
-            self.clip.encode_prompt(self.render_normal, "object"),
-            self.clip.encode_prompt(self.render_abnormal, "damaged object"),
-        ])
 
-    def geo_text(self) -> torch.Tensor:
-        return torch.stack([
-            self.clip.encode_prompt(self.geo_normal, "point cloud"),
-            self.clip.encode_prompt(self.geo_abnormal, "damaged point cloud"),
-        ])
+# ---------------------------------------------------------------- helpers
 
 
-def similarity_logits(features: torch.Tensor, text: torch.Tensor, temperature: float = 0.07) -> torch.Tensor:
-    return torch.matmul(F.normalize(features, dim=-1), F.normalize(text, dim=-1).T) / temperature
+def pixel_coords(uvz: torch.Tensor, image_size: int) -> torch.Tensor:
+    """(B,K,N,3) -> integer pixel coordinates (B,K,N,2) as (u, v)."""
+    return uvz[..., :2].round().long().clamp(0, image_size - 1)
 
 
-def dice_loss(prob: torch.Tensor, target: torch.Tensor, eps: float = 1e-6) -> torch.Tensor:
-    prob = prob.reshape(prob.shape[0], -1)
-    target = target.reshape(target.shape[0], -1)
-    inter = (prob * target).sum(dim=1)
-    denom = prob.sum(dim=1) + target.sum(dim=1)
-    return (1 - (2 * inter + eps) / (denom + eps)).mean()
+_INTERP: dict[tuple[int, int, str], torch.Tensor] = {}
 
 
-def focal_loss(logits: torch.Tensor, target: torch.Tensor, gamma: float = 2.0) -> torch.Tensor:
-    ce = F.cross_entropy(logits, target.long(), reduction="none")
-    pt = torch.exp(-ce)
-    return ((1 - pt) ** gamma * ce).mean()
+def interp_matrix(out_size: int, in_size: int, device) -> torch.Tensor:
+    """(out, in) matrix M with M @ x == 1D linear upsampling (align_corners=False).
+
+    Bilinear upsampling is separable, so Up(P) = M P M^T; writing it as matmuls keeps
+    the backward pass deterministic on GPU."""
+    key = (out_size, in_size, str(device))
+    if key not in _INTERP:
+        eye = torch.eye(in_size, dtype=torch.float64)[:, None, :]
+        m = F.interpolate(eye, size=out_size, mode="linear", align_corners=False)[:, 0, :].T
+        _INTERP[key] = m.float().to(device)
+    return _INTERP[key]
+
+
+def visible_mean(values: torch.Tensor, vis: torch.Tensor) -> torch.Tensor:
+    """values (B,K,N,C), vis (B,K,N) -> mean over the views where the point is visible (B,N,C).
+
+    Points visible in no view fall back to the plain mean over all views."""
+    w = vis.to(values.dtype)
+    cnt = w.sum(dim=1, keepdim=True)
+    w = torch.where(cnt > 0, w, torch.ones_like(w))
+    return (values * w[..., None]).sum(dim=1) / w.sum(dim=1)[..., None]
+
+
+def knn(points: torch.Tensor, k: int) -> tuple[torch.Tensor, torch.Tensor]:
+    d = torch.cdist(points, points)
+    dk, idx = d.topk(k, dim=-1, largest=False)
+    return dk, idx
+
+
+def gather_neighbors(x: torch.Tensor, idx: torch.Tensor) -> torch.Tensor:
+    """x (B,N,C), idx (B,N,k) -> (B,N,k,C)."""
+    b, n, k = idx.shape
+    flat = idx.reshape(b, n * k, 1).expand(-1, -1, x.shape[-1])
+    return torch.gather(x, 1, flat).reshape(b, n, k, x.shape[-1])
+
+
+def gaussian_point_filter(scores: torch.Tensor, points: torch.Tensor, k: int, scale: float) -> torch.Tensor:
+    """G_sigma on an unorganised cloud: Gaussian-weighted mean over the k nearest neighbours."""
+    dk, idx = knn(points, k)
+    spacing = dk[..., 1].mean(dim=1, keepdim=True).clamp_min(1e-6)  # (B,1)
+    sig = scale * spacing
+    w = torch.exp(-(dk ** 2) / (2 * sig[..., None] ** 2))
+    w = w / w.sum(dim=-1, keepdim=True)
+    return (gather_neighbors(scores[..., None], idx)[..., 0] * w).sum(dim=-1)
+
+
+def dice_loss(prob: torch.Tensor, target: torch.Tensor, smooth: float = 1.0) -> torch.Tensor:
+    p = prob.reshape(prob.shape[0], -1)
+    t = target.reshape(target.shape[0], -1)
+    d = (2 * (p * t).sum(1) + smooth) / (p.sum(1) + t.sum(1) + smooth)
+    return 1 - d.mean()
+
+
+def focal_loss(prob2: torch.Tensor, target: torch.Tensor, gamma: float = 2.0, smooth: float = 1e-5) -> torch.Tensor:
+    """prob2 (M,2,H,W) probabilities, target (M,H,W) in {0,1}."""
+    pt = torch.where(target > 0.5, prob2[:, 1], prob2[:, 0]).clamp(smooth, 1.0) + smooth
+    return (-(1 - pt).clamp_min(0) ** gamma * pt.log()).mean()
 
 
 class PointADPlus(nn.Module):
@@ -155,142 +214,136 @@ class PointADPlus(nn.Module):
         self.cfg = cfg or ModelConfig()
         self.pointad_only = pointad_only
         self.clip = FrozenCLIPBackbone(self.cfg)
-        self.prompts = HierarchicalPrompts(self.cfg, self.clip)
-        if self.pointad_only:
+        self.prompts = HierarchicalPrompts(self.cfg, self.clip.text_hidden_dim)
+        if pointad_only:
             self.prompts.geo_normal.requires_grad_(False)
             self.prompts.geo_abnormal.requires_grad_(False)
 
-    def project_pixels_to_points(self, local: torch.Tensor, uvz: torch.Tensor) -> torch.Tensor:
-        # local: (B,K,D,h,w), uvz: (B,K,N,3) in original image coordinates.
-        b, k, d, h, w = local.shape
-        u = (uvz[..., 0] / (self.cfg.image_size - 1) * (w - 1)).long().clamp(0, w - 1)
-        v = (uvz[..., 1] / (self.cfg.image_size - 1) * (h - 1)).long().clamp(0, h - 1)
-        feats = []
-        for bi in range(b):
-            per_view = []
-            for ki in range(k):
-                per_view.append(local[bi, ki, :, v[bi, ki], u[bi, ki]].T)
-            feats.append(torch.stack(per_view))
-        return torch.stack(feats)  # (B,K,N,D)
+    # ----------------------------------------------------------- text side
+    def render_text(self) -> torch.Tensor:
+        return torch.stack([
+            self.clip.encode_prompt(self.prompts.render_normal, "object"),
+            self.clip.encode_prompt(self.prompts.render_abnormal, "damaged object"),
+        ])
 
-    def implicit_scores(self, local: torch.Tensor, uvz: torch.Tensor, render_text: torch.Tensor, visibility: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor]:
-        b, k, d, h, w = local.shape
-        pixels = local.permute(0, 1, 3, 4, 2).reshape(b * k * h * w, d)
-        logits = similarity_logits(pixels, render_text).reshape(b, k, h, w, 2)
-        prob = logits.softmax(dim=-1)[..., 1]
-        point_logits = []
-        u = (uvz[..., 0] / (self.cfg.image_size - 1) * (w - 1)).long().clamp(0, w - 1)
-        v = (uvz[..., 1] / (self.cfg.image_size - 1) * (h - 1)).long().clamp(0, h - 1)
-        for bi in range(b):
-            vals = []
-            for ki in range(k):
-                vals.append(prob[bi, ki, v[bi, ki], u[bi, ki]])
-            per_view = torch.stack(vals)
-            if visibility is None:
-                point_logits.append(per_view.mean(dim=0))
-            else:
-                weights = visibility[bi].to(per_view.device, per_view.dtype)
-                point_logits.append((per_view * weights).sum(dim=0) / weights.sum(dim=0).clamp_min(1.0))
-        return torch.stack(point_logits), logits.permute(0, 1, 4, 2, 3)
+    def geo_text(self) -> torch.Tensor:
+        return torch.stack([
+            self.clip.encode_prompt(self.prompts.geo_normal, "point cloud"),
+            self.clip.encode_prompt(self.prompts.geo_abnormal, "damaged point cloud"),
+        ])
 
-    def g_aggregate(self, point_feats: torch.Tensor, points: torch.Tensor) -> torch.Tensor:
-        b, n, d = point_feats.shape
-        kk = min(self.cfg.neighbors, n - 1)
-        dist = torch.cdist(points, points)
-        idx = dist.topk(kk + 1, largest=False).indices[..., 1:]
-        gathered = torch.gather(point_feats[:, None].expand(b, n, n, d), 2, idx[..., None].expand(b, n, kk, d))
-        dsel = torch.gather(dist, 2, idx)
-        weights = torch.exp(-(dsel ** 2) / (2 * self.cfg.sigma ** 2))
-        weights = weights / (weights.sum(dim=-1, keepdim=True) + 1e-8)
-        smooth = (gathered * weights[..., None]).sum(dim=2)
-        return self.cfg.alpha * smooth + (1 - self.cfg.alpha) * point_feats
-
-    def forward(self, batch: dict[str, torch.Tensor]) -> dict[str, torch.Tensor]:
+    # ---------------------------------------------------------- image side
+    @torch.no_grad()
+    def visual_features(self, batch: dict[str, torch.Tensor], chunk: int = 18) -> dict[str, torch.Tensor]:
+        """Frozen (prompt-independent) features of a batch of clouds."""
         images = batch["images"]
-        b, k, c, h, w = images.shape
-        global_feat, local = self.clip.encode_image(images.reshape(b * k, c, h, w))
-        global_feat = global_feat.reshape(b, k, -1)
-        local = local.reshape(b, k, local.shape[1], local.shape[2], local.shape[3])
-        render_text = self.prompts.render_text()
-        geo_text = self.prompts.geo_text()
-        visibility = batch.get("visibility")
-        implicit_score, pixel_logits = self.implicit_scores(local, batch["uvz"], render_text, visibility)
-        per_view_feats = self.project_pixels_to_points(local, batch["uvz"])
-        if visibility is None:
-            implicit_feats = per_view_feats.mean(dim=1)
-        else:
-            weights = visibility.to(per_view_feats.device, per_view_feats.dtype)
-            implicit_feats = (per_view_feats * weights[..., None]).sum(dim=1) / weights.sum(dim=1).clamp_min(1.0)[..., None]
-        explicit_feats = self.g_aggregate(implicit_feats, batch["points"])
-        geo_logits = similarity_logits(explicit_feats, geo_text)
-        geo_score = geo_logits.softmax(dim=-1)[..., 1]
-        if self.pointad_only:
-            point_score = implicit_score
-        else:
-            point_score = 0.5 * implicit_score + 0.5 * geo_score
-        view_global_logits = similarity_logits(global_feat.reshape(b * k, -1), render_text).reshape(b, k, 2)
-        global_logits = view_global_logits.softmax(dim=-1).mean(dim=1)
-        image_score = 0.5 * global_logits[:, 1] + 0.5 * point_score.max(dim=1).values
-        return {
-            "point_score": point_score,
-            "implicit_score": implicit_score,
-            "geo_score": geo_score,
-            "image_score": image_score,
-            "pixel_logits": pixel_logits,
-            "global_logits": global_logits,
-            "view_global_logits": view_global_logits,
-            "render_text": render_text,
-            "geo_text": geo_text,
+        b, k, c, s, _ = images.shape
+        flat = images.reshape(b * k, c, s, s)
+        gl, lo = [], []
+        for i in range(0, flat.shape[0], chunk):
+            g, l = self.clip.encode_image(flat[i:i + chunk])
+            gl.append(g)
+            lo.append(l)
+        global_feat = torch.cat(gl).reshape(b, k, -1)
+        local = torch.cat(lo)
+        local = local.reshape(b, k, *local.shape[1:])
+        feats = {
+            "global": global_feat,
+            "local": local,
+            "uv": pixel_coords(batch["uvz"], self.cfg.image_size),
+            "vis": batch["visibility"],
+            "points": batch["points"],
         }
-
-    def loss(self, batch: dict[str, torch.Tensor]) -> tuple[torch.Tensor, dict[str, float]]:
-        out = self.forward(batch)
-        y_img = batch["image_label"]
-        y_pts = batch["point_labels"]
-        y_pix = batch["view_masks"].long()
-        b, k, _ = out["view_global_logits"].shape
-        view_global_loss = F.cross_entropy(out["view_global_logits"].reshape(b * k, 2), y_img[:, None].expand(b, k).reshape(-1))
-        mil_global_loss = F.nll_loss(out["global_logits"].clamp_min(1e-8).log(), y_img)
-        implicit_loss = dice_loss(out["implicit_score"], y_pts) + dice_loss(1.0 - out["implicit_score"], 1.0 - y_pts)
-        # The paper computes local CLIP similarities in the compact visual
-        # feature grid and compares them to resized masks. The procedural
-        # renderer stores masks at image resolution, so align them here.
-        _, _, _, ph, pw = out["pixel_logits"].shape
-        pix_target_grid = F.interpolate(
-            y_pix.float().reshape(-1, 1, y_pix.shape[-2], y_pix.shape[-1]),
-            size=(ph, pw),
-            mode="nearest",
-        ).reshape(y_pix.shape[0], y_pix.shape[1], ph, pw)
-        pix_logits = out["pixel_logits"].permute(0, 1, 3, 4, 2).reshape(-1, 2)
-        pix_target = pix_target_grid.reshape(-1)
-        pixel_prob = out["pixel_logits"].softmax(dim=2)
-        pixel_loss = (
-            focal_loss(pix_logits, pix_target)
-            + dice_loss(pixel_prob[:, :, 1], pix_target_grid)
-            + dice_loss(pixel_prob[:, :, 0], 1.0 - pix_target_grid)
-        )
-        loss = mil_global_loss + implicit_loss + view_global_loss + pixel_loss
-        geo_loss = torch.tensor(0.0, device=y_pts.device)
-        contrast = torch.tensor(0.0, device=y_pts.device)
         if not self.pointad_only:
-            geo_loss = dice_loss(out["geo_score"], y_pts) + dice_loss(1.0 - out["geo_score"], 1.0 - y_pts)
-            rt, gt = out["render_text"], out["geo_text"]
-            aa = torch.exp(F.cosine_similarity(gt[1], rt[1], dim=0))
-            an = torch.exp(F.cosine_similarity(gt[1], rt[0], dim=0))
-            nn = torch.exp(F.cosine_similarity(gt[0], rt[0], dim=0))
-            na = torch.exp(F.cosine_similarity(gt[0], rt[1], dim=0))
-            contrast = -torch.log(aa / (aa + an)) - torch.log(nn / (nn + na)) - torch.log(aa / (aa + na)) - torch.log(nn / (nn + an))
-            loss = loss + geo_loss + contrast
-        parts = {
-            "loss": float(loss.detach().cpu()),
-            "global_3d": float(mil_global_loss.detach().cpu()),
-            "global_2d": float(view_global_loss.detach().cpu()),
-            "implicit": float(implicit_loss.detach().cpu()),
-            "pixel": float(pixel_loss.detach().cpu()),
-            "geo": float(geo_loss.detach().cpu()),
-            "contrast": float(contrast.detach().cpu()),
-        }
-        return loss, parts
+            feats["explicit"] = self.explicit_features(local, batch["uvz"], batch["visibility"], batch["points"])
+        return feats
+
+    def explicit_features(self, local, uvz, vis, points) -> torch.Tensor:
+        b, k, d, h, w = local.shape
+        s = self.cfg.image_size
+        gx = (uvz[..., 0] + 0.5) / s * 2 - 1
+        gy = (uvz[..., 1] + 0.5) / s * 2 - 1
+        grid = torch.stack([gx, gy], dim=-1).reshape(b * k, 1, -1, 2).to(local.dtype)
+        out = []
+        for bi in range(b):  # per cloud to bound memory
+            sampled = F.grid_sample(local[bi], grid[bi * k:(bi + 1) * k], mode="bilinear", align_corners=False)
+            per_view = sampled[:, :, 0].permute(0, 2, 1)[None]          # (1,K,N,D)
+            q = visible_mean(per_view, vis[bi:bi + 1])                   # Eq. 3, mean aggregation
+            out.append(self.g_aggregate(q, points[bi:bi + 1]))           # Eqs. 4-5
+        return torch.cat(out)
+
+    def g_aggregate(self, q: torch.Tensor, points: torch.Tensor) -> torch.Tensor:
+        kk = min(self.cfg.neighbors, q.shape[1] - 1)
+        dk, idx = knn(points, kk + 1)
+        dk, idx = dk[..., 1:], idx[..., 1:]
+        w = torch.exp(-(dk ** 2) / (2 * self.cfg.sigma ** 2))
+        w = w / (w.sum(dim=-1, keepdim=True) + 1e-8)
+        smooth = (gather_neighbors(q, idx) * w[..., None]).sum(dim=2)
+        return self.cfg.alpha * smooth + (1 - self.cfg.alpha) * q
+
+    # ------------------------------------------------------------- scoring
+    def head(self, feats: dict[str, torch.Tensor], render_text: torch.Tensor, geo_text: torch.Tensor | None,
+             need_full_maps: bool = False):
+        t = self.cfg.temperature
+        local = feats["local"].float()
+        b, k, d, h, w = local.shape
+        s = self.cfg.image_size
+        logits = torch.einsum("bkdhw,cd->bkchw", local, render_text) / t
+        prob = logits.softmax(dim=2)
+        my = interp_matrix(s, h, local.device)
+        mx = my if w == h else interp_matrix(s, w, local.device)
+        out = {}
+        if need_full_maps:
+            out["pixel_prob"] = torch.einsum("si,bkcij,tj->bkcst", my, prob, mx)   # S^2d = Up(Seg) (Eq. 9)
+        uv = feats["uv"]
+        wy, wx = my[uv[..., 1]], mx[uv[..., 0]]                          # rows of Up at each point's pixel
+        per_point = (torch.einsum("bkni,bkcij->bkncj", wy, prob) * wx[:, :, :, None, :]).sum(-1)
+        implicit = visible_mean(per_point, feats["vis"])                 # S^3d (Eq. 10), (B,N,2)
+        view_logits = torch.einsum("bkd,cd->bkc", feats["global"].float(), render_text) / t
+        out.update({"implicit": implicit, "view_logits": view_logits})
+        if geo_text is not None and "explicit" in feats:
+            out["explicit"] = (torch.einsum("bnd,cd->bnc", F.normalize(feats["explicit"].float(), dim=-1), geo_text) / t).softmax(-1)
+        return out
+
+    def predict(self, feats: dict[str, torch.Tensor]) -> tuple[torch.Tensor, torch.Tensor]:
+        with torch.no_grad():
+            rt = self.render_text()
+            gt = None if self.pointad_only else self.geo_text()
+            out = self.head(feats, rt, gt)
+            raw = out["implicit"][..., 1]
+            if not self.pointad_only:
+                raw = 0.5 * raw + 0.5 * out["explicit"][..., 1]
+            amap = gaussian_point_filter(raw, feats["points"].float(), self.cfg.smooth_k, self.cfg.smooth_scale)
+            glob = out["view_logits"].softmax(-1)[..., 1].mean(dim=1)
+            image_score = 0.5 * glob + 0.5 * amap.max(dim=1).values
+        return amap, image_score
+
+    def loss(self, feats: dict[str, torch.Tensor], y_img: torch.Tensor, y_pts: torch.Tensor, masks: torch.Tensor):
+        rt = self.render_text()
+        gt = None if self.pointad_only else self.geo_text()
+        out = self.head(feats, rt, gt, need_full_maps=True)
+        b, k, _ = out["view_logits"].shape
+        y_view = masks.flatten(2).amax(dim=2).long()                     # max(y^(k)) per view
+        l2g = F.cross_entropy(out["view_logits"].reshape(b * k, 2), y_view.reshape(-1))            # Eq. 12
+        l3g = F.nll_loss(out["view_logits"].softmax(-1).mean(1).clamp_min(1e-8).log(), y_img)     # Eq. 6
+        l3l = dice_loss(out["implicit"][..., 1], y_pts) + dice_loss(out["implicit"][..., 0], 1 - y_pts)  # Eq. 11
+        up = out["pixel_prob"].reshape(b * k, 2, *out["pixel_prob"].shape[-2:])
+        m = masks.reshape(b * k, *masks.shape[-2:]).float()
+        l2l = focal_loss(up, m) + dice_loss(up[:, 1], m) + dice_loss(up[:, 0], 1 - m)            # Eq. 13
+        total = l3g + l3l + l2g + l2l                                                              # Eq. 14
+        parts = {"global_3d": l3g.item(), "local_3d": l3l.item(), "global_2d": l2g.item(), "local_2d": l2l.item()}
+        if not self.pointad_only:
+            ex = out["explicit"]
+            lgeo = dice_loss(ex[..., 1], y_pts) + dice_loss(ex[..., 0], 1 - y_pts)                # Eq. 17
+            ga, gn, ra, rn = gt[1], gt[0], rt[1], rt[0]
+            cos = lambda a, b: F.cosine_similarity(a, b, dim=0)
+            aa, an, na, nn_ = cos(ga, ra).exp(), cos(ga, rn).exp(), cos(gn, ra).exp(), cos(gn, rn).exp()
+            lc = (-(aa / (aa + an)).log() - (nn_ / (na + nn_)).log()
+                  - (aa / (aa + na)).log() - (nn_ / (an + nn_)).log())                            # Eq. 18
+            total = total + lgeo + lc                                                              # Eq. 19
+            parts.update({"geo": lgeo.item(), "contrast": lc.item()})
+        parts["loss"] = total.item()
+        return total, parts
 
 
 def count_trainable_parameters(model: nn.Module) -> int:

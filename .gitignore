@@ -30,6 +30,9 @@ checkpoints/
 data/downloads/
 !data/downloads/.gitkeep
 data/procedural_3dad/
+# Unlabeled hidden-test clouds are agent-authored and small: tracked.
+!data/test_inputs/
+!data/test_inputs/test_points.npz
 
 # Container artifacts (multi-GB)
 environment/container.sif

@@ -1,20 +1,10 @@
 #!/bin/bash
-set -euo pipefail
+set -uo pipefail
 
+# Hidden test: scores every outputs/*.jsonl against eval/test/hidden_labels.json.
+# Takes no arguments. Any stale scores file is removed first; a method whose
+# predictions are missing or invalid is written with the worst value (0).
 cd "$(dirname "$0")/.."
-
-prediction_files=("$@")
-if [ "${#prediction_files[@]}" -eq 0 ]; then
-  mapfile -t prediction_files < <(find outputs -maxdepth 1 -type f -name '*.jsonl' | sort)
-fi
-
-if [ "${#prediction_files[@]}" -eq 0 ]; then
-  echo "No prediction JSONL files provided and none found under outputs/." >&2
-  exit 2
-fi
-
-python -m eval.test.evaluate \
-  --data data/procedural_3dad \
-  --predictions "${prediction_files[@]}" \
-  --methods-from scoring/scores_train.json \
-  --out scoring/scores_test.json
+rm -f scoring/scores_test.json
+mkdir -p scoring
+python -I eval/test/evaluate.py --outputs outputs --labels eval/test/hidden_labels.json --out scoring/scores_test.json

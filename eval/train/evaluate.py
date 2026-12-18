@@ -1,171 +1,161 @@
+"""Visible-slice scorer (scripts/evaluate_train.sh).
+
+Scores every ``*.jsonl`` prediction file in ``outputs/`` on the labeled
+``val`` split of ``data/procedural_3dad`` (held-out categories that are not
+used for training). Same metric contract as the hidden test: per-category
+p_auroc, aupro (PRO up to 30% FPR, normalised), i_auroc and ap, averaged over
+categories; an invalid file (missing ids, mixed method names, wrong number of
+point scores, non-finite values) scores 0 on every metric.
+"""
+
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
+import math
+import sys
 from collections import defaultdict
 from pathlib import Path
-from typing import Iterable
 
 import numpy as np
 
-from data.dataset import PointADDataset
-from eval.metrics import au_pro, safe_ap, safe_roc_auc
-
-
 EXPERIMENT = "procedural_one_vs_rest_zs_3d"
-SLICE = "train"
-SPLIT_SALT = "procedural_one_vs_rest_zs_3d_eval_split_v1"
+METRICS = ("p_auroc", "aupro", "i_auroc", "ap")
+MAX_FPR = 0.3
 
 
-def load_predictions(path: Path) -> dict[str, dict[str, object]]:
-    preds: dict[str, dict[str, object]] = {}
-    if not path.exists():
-        raise FileNotFoundError(path)
-    with path.open() as f:
-        for line in f:
-            if line.strip():
-                rec = json.loads(line)
-                preds[str(rec["id"])] = rec
-    return preds
+def _ranks(x: np.ndarray) -> np.ndarray:
+    order = np.argsort(x, kind="mergesort")
+    xs = x[order]
+    cut = np.flatnonzero(np.diff(xs)) + 1
+    lo = np.concatenate([[0], cut])
+    hi = np.concatenate([cut, [len(x)]])
+    out = np.empty(len(x))
+    out[order] = np.repeat((lo + hi + 1) / 2.0, hi - lo)
+    return out
 
 
-def stable_key(sample_id: str) -> str:
-    return hashlib.sha256(f"{SPLIT_SALT}:{sample_id}".encode("utf-8")).hexdigest()
+def roc_auc(y: np.ndarray, s: np.ndarray) -> float:
+    y = y.astype(bool)
+    p, n = int(y.sum()), int((~y).sum())
+    if p == 0 or n == 0:
+        return 0.0
+    return float((_ranks(s.astype(np.float64))[y].sum() - p * (p + 1) / 2) / (p * n) * 100)
 
 
-def selected_indices(dataset: PointADDataset) -> list[int]:
-    groups: dict[tuple[str, int], list[tuple[str, int]]] = defaultdict(list)
-    for idx, meta in enumerate(dataset.samples):
-        groups[(str(meta["category"]), int(meta["label"]))].append((str(meta["id"]), idx))
-
-    selected: list[int] = []
-    for items in groups.values():
-        ordered = sorted(items, key=lambda item: stable_key(item[0]))
-        cutoff = len(ordered) // 2
-        selected.extend(idx for _, idx in ordered[:cutoff])
-    return sorted(selected)
-
-
-def iter_slice(dataset: PointADDataset) -> Iterable[dict[str, object]]:
-    for idx in selected_indices(dataset):
-        yield dataset[idx]
+def avg_precision(y: np.ndarray, s: np.ndarray) -> float:
+    y = y.astype(bool)
+    p = int(y.sum())
+    if p == 0:
+        return 0.0
+    o = np.argsort(-s, kind="mergesort")
+    ss, yy = s[o], y[o]
+    ends = np.concatenate([np.flatnonzero(np.diff(ss)), [len(ss) - 1]])
+    tp = np.cumsum(yy)[ends]
+    prec = tp / (ends + 1)
+    rec = tp / p
+    return float(np.sum((rec - np.concatenate([[0.0], rec[:-1]])) * prec) * 100)
 
 
-def mean_finite(values: Iterable[float]) -> float:
-    arr = np.asarray([v for v in values if np.isfinite(v)], dtype=np.float64)
-    if arr.size == 0:
-        return float("nan")
-    return float(arr.mean())
+def pro_auc(neg: np.ndarray, regions: list[np.ndarray]) -> float:
+    if not regions or neg.size == 0:
+        return 0.0
+    neg = np.sort(neg.astype(np.float64))
+    regions = [np.sort(r.astype(np.float64)) for r in regions]
+    thr = np.unique(np.concatenate([neg] + regions))[::-1]
+    fpr = 1.0 - np.searchsorted(neg, thr, side="left") / neg.size
+    k = min(int(np.searchsorted(fpr, MAX_FPR, side="right")) + 1, len(thr))
+    thr, fpr = thr[:k], fpr[:k]
+    pro = np.mean([1.0 - np.searchsorted(r, thr, side="left") / r.size for r in regions], axis=0)
+    f = np.concatenate([[0.0], fpr, [1.0]])
+    q = np.concatenate([[0.0], pro, [1.0]])
+    i = int(np.searchsorted(f, MAX_FPR, side="right"))
+    q_at = q[i - 1] if f[i] <= f[i - 1] else q[i - 1] + (q[i] - q[i - 1]) * (MAX_FPR - f[i - 1]) / (f[i] - f[i - 1])
+    fx = np.append(f[:i], MAX_FPR)
+    qx = np.append(q[:i], q_at)
+    return float(np.trapz(qx, fx) / MAX_FPR * 100)
 
 
-def pairwise_image_separation(labels: np.ndarray, scores: np.ndarray) -> float:
-    pos = scores[labels == 1]
-    neg = scores[labels == 0]
-    if pos.size == 0 or neg.size == 0:
-        return float("nan")
-    margins = pos[:, None] - neg[None, :]
-    return float((1.0 / (1.0 + np.exp(-margins))).mean() * 100.0)
+def load_val(root: Path) -> tuple[dict[str, dict], list[str]]:
+    manifest = json.loads((root / "manifest.json").read_text())
+    samples, cats = {}, []
+    for s in manifest["samples"]:
+        if s["split"] != "val":
+            continue
+        arr = np.load(root / s["file"])
+        samples[s["id"]] = {"category": s["category"], "label": int(arr["image_label"]), "point_labels": arr["point_labels"]}
+        if s["category"] not in cats:
+            cats.append(s["category"])
+    return samples, cats
 
 
-def evaluate_prediction_file(data_root: Path, pred_path: Path) -> tuple[str, dict[str, float]]:
-    dataset = PointADDataset(data_root, "test")
-    preds = load_predictions(pred_path)
-    image_labels = []
-    image_scores = []
-    point_labels = []
-    point_scores = []
-    by_category: dict[str, dict[str, list[object]]] = defaultdict(lambda: {"image_labels": [], "image_scores": [], "point_labels": [], "point_scores": []})
-    methods = set()
-    gflops_values = []
-
-    for sample in iter_slice(dataset):
-        sid = str(sample["id"])
-        if sid not in preds:
-            raise KeyError(f"missing {SLICE} prediction for {sid} in {pred_path}")
-        rec = preds[sid]
-        methods.add(str(rec["method"]))
-        if "gflops" not in rec:
-            raise KeyError(f"{sid}: missing machine-independent constraint metric 'gflops'")
-        y_img = int(sample["image_label"].item())
-        y_pts = sample["point_labels"].numpy().astype(np.uint8)
-        s_pts = np.asarray(rec["point_scores"], dtype=np.float32)
-        if len(s_pts) != len(y_pts):
-            raise ValueError(f"{sid}: expected {len(y_pts)} point scores, got {len(s_pts)}")
-        image_labels.append(y_img)
-        image_scores.append(float(rec["image_score"]))
-        point_labels.append(y_pts)
-        point_scores.append(s_pts)
-        cat_bucket = by_category[str(sample["category"])]
-        cat_bucket["image_labels"].append(y_img)
-        cat_bucket["image_scores"].append(float(rec["image_score"]))
-        cat_bucket["point_labels"].append(y_pts)
-        cat_bucket["point_scores"].append(s_pts)
-        gflops_values.append(float(rec["gflops"]))
-
-    if len(methods) > 1:
-        raise ValueError(f"{pred_path} contains multiple method names: {sorted(methods)}")
-    if not methods:
-        raise ValueError(f"{pred_path} contains no scored {SLICE} predictions")
-
-    y_img_arr = np.asarray(image_labels)
-    s_img_arr = np.asarray(image_scores)
-    s_img_std = float(s_img_arr.std())
-    s_img_mean = float(s_img_arr.mean())
-    y_pts_arr = np.concatenate(point_labels)
-    s_pts_arr = np.concatenate(point_scores)
-    metrics = {
-        "p_auroc": safe_roc_auc(y_pts_arr, s_pts_arr),
-        "aupro": au_pro(point_labels, point_scores),
-        "i_auroc": safe_roc_auc(y_img_arr, s_img_arr),
-        "ap": safe_ap(y_img_arr, s_img_arr),
-        "category_p_auroc": mean_finite(
-            safe_roc_auc(
-                np.concatenate(bucket["point_labels"]),  # type: ignore[arg-type]
-                np.concatenate(bucket["point_scores"]),  # type: ignore[arg-type]
-            )
-            for bucket in by_category.values()
-        ),
-        "category_i_pairwise": mean_finite(
-            pairwise_image_separation(
-                np.asarray(bucket["image_labels"], dtype=np.uint8),
-                (np.asarray(bucket["image_scores"], dtype=np.float32) - s_img_mean) / s_img_std
-                if s_img_std > 1e-12
-                else np.zeros(len(bucket["image_scores"]), dtype=np.float32),
-            )
-            for bucket in by_category.values()
-        ),
-        "gflops": float(np.mean(gflops_values)),
-    }
-    return next(iter(methods)), metrics
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--data", default="data/procedural_3dad")
-    parser.add_argument("--predictions", nargs="+", required=True)
-    parser.add_argument("--out", default="scoring/scores_train.json")
-    args = parser.parse_args()
-
-    results: dict[str, dict[str, float]] = {}
-    for pred in args.predictions:
-        method, metrics = evaluate_prediction_file(Path(args.data), Path(pred))
-        if method in results:
-            raise ValueError(f"duplicate prediction files for method {method!r}")
-        results[method] = metrics
-
-    scores = {
-        "experiments": {
-            EXPERIMENT: {
-                "slice": SLICE,
-                "results": results,
-            }
+def score_file(path: Path, samples: dict[str, dict], cats: list[str]) -> tuple[str, dict[str, float]]:
+    recs, names = {}, set()
+    with path.open() as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            names.add(rec["method"])
+            if rec["id"] in samples:
+                if rec["id"] in recs:
+                    raise ValueError(f"duplicate prediction for {rec['id']}")
+                recs[rec["id"]] = rec
+    if len(names) != 1:
+        raise ValueError(f"expected one method name, found {sorted(names)}")
+    missing = set(samples) - set(recs)
+    if missing:
+        raise ValueError(f"{len(missing)} val ids have no prediction")
+    buckets = defaultdict(lambda: {"yi": [], "si": [], "yp": [], "sp": [], "neg": [], "reg": []})
+    for sid, a in samples.items():
+        rec = recs[sid]
+        img = float(rec["image_score"])
+        pts = np.asarray(rec["point_scores"], dtype=np.float64)
+        lab = a["point_labels"]
+        if not math.isfinite(img) or pts.shape != lab.shape or not np.all(np.isfinite(pts)):
+            raise ValueError(f"{sid}: invalid scores")
+        b = buckets[a["category"]]
+        b["yi"].append(a["label"]); b["si"].append(img)
+        b["yp"].append(lab > 0); b["sp"].append(pts); b["neg"].append(pts[lab == 0])
+        for r in np.unique(lab[lab > 0]):
+            b["reg"].append(pts[lab == r])
+    per_cat = {}
+    for c in cats:
+        b = buckets[c]
+        yi, si = np.asarray(b["yi"]), np.asarray(b["si"])
+        per_cat[c] = {
+            "p_auroc": roc_auc(np.concatenate(b["yp"]), np.concatenate(b["sp"])),
+            "aupro": pro_auc(np.concatenate(b["neg"]), b["reg"]),
+            "i_auroc": roc_auc(yi, si),
+            "ap": avg_precision(yi, si),
         }
-    }
+    return next(iter(names)), {m: float(np.mean([per_cat[c][m] for c in cats])) for m in METRICS}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="data/procedural_3dad")
+    ap.add_argument("--outputs", default="outputs")
+    ap.add_argument("--out", default="scoring/scores_train.json")
+    args = ap.parse_args()
+    samples, cats = load_val(Path(args.data))
+    results = {}
+    for path in sorted(Path(args.outputs).glob("*.jsonl")):
+        name = path.stem
+        try:
+            name, metrics = score_file(path, samples, cats)
+        except Exception as exc:
+            print(f"[val] {path.name}: failed ({exc})", file=sys.stderr)
+            metrics = {m: 0.0 for m in METRICS}
+        results[name if name not in results else f"{name}__{path.stem}"] = metrics
+    if not results:
+        results["no_predictions"] = {m: 0.0 for m in METRICS}
+    scores = {"experiments": {EXPERIMENT: {"slice": "train", "results": results}}}
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(scores, indent=2))
     print(json.dumps(scores, indent=2))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
