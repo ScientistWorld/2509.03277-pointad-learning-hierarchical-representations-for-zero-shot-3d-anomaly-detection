@@ -1,0 +1,965 @@
+{
+ "note": "Unlabeled hidden-test point clouds (uint16-quantised to [-1.05, 1.05]). Labels are not in this workspace's data/.",
+ "samples": [
+  {
+   "id": "test_00e2d8b91060",
+   "category": "gear"
+  },
+  {
+   "id": "test_013a6a2e0440",
+   "category": "gear"
+  },
+  {
+   "id": "test_0277b47ca006",
+   "category": "cookie"
+  },
+  {
+   "id": "test_02f1c25b646c",
+   "category": "cookie"
+  },
+  {
+   "id": "test_0451715957b2",
+   "category": "hose"
+  },
+  {
+   "id": "test_045d3b0f0e32",
+   "category": "hose"
+  },
+  {
+   "id": "test_05b0b12a5ac8",
+   "category": "gear"
+  },
+  {
+   "id": "test_066e78f28499",
+   "category": "panel"
+  },
+  {
+   "id": "test_071d6aa0c81e",
+   "category": "panel"
+  },
+  {
+   "id": "test_0880de7549d9",
+   "category": "hose"
+  },
+  {
+   "id": "test_09ce9e8edfc0",
+   "category": "hose"
+  },
+  {
+   "id": "test_0a503a6574de",
+   "category": "gear"
+  },
+  {
+   "id": "test_0af55c7cda79",
+   "category": "hose"
+  },
+  {
+   "id": "test_0bd45d4f1bd3",
+   "category": "hose"
+  },
+  {
+   "id": "test_0bec87ecd343",
+   "category": "cookie"
+  },
+  {
+   "id": "test_0c830b6c5c70",
+   "category": "gear"
+  },
+  {
+   "id": "test_0e10fc888a46",
+   "category": "panel"
+  },
+  {
+   "id": "test_0e3edb887ae3",
+   "category": "cookie"
+  },
+  {
+   "id": "test_0eace0bbf77d",
+   "category": "cookie"
+  },
+  {
+   "id": "test_0f17dd52c31a",
+   "category": "cookie"
+  },
+  {
+   "id": "test_11a04ee4c74f",
+   "category": "cookie"
+  },
+  {
+   "id": "test_120d42bc3da1",
+   "category": "cookie"
+  },
+  {
+   "id": "test_12f8f8bdeb13",
+   "category": "cookie"
+  },
+  {
+   "id": "test_13af56651ee7",
+   "category": "gear"
+  },
+  {
+   "id": "test_145c5f69b61f",
+   "category": "gear"
+  },
+  {
+   "id": "test_183ef6a6e1a3",
+   "category": "cookie"
+  },
+  {
+   "id": "test_1a6527bdf6cc",
+   "category": "panel"
+  },
+  {
+   "id": "test_1aa033ae885e",
+   "category": "gear"
+  },
+  {
+   "id": "test_1b59fb4e362f",
+   "category": "gear"
+  },
+  {
+   "id": "test_20d2da4b08e6",
+   "category": "panel"
+  },
+  {
+   "id": "test_20f98b04c6cb",
+   "category": "gear"
+  },
+  {
+   "id": "test_21c4f72c2c67",
+   "category": "cookie"
+  },
+  {
+   "id": "test_21fe1c16c183",
+   "category": "gear"
+  },
+  {
+   "id": "test_2499cfaf5aa0",
+   "category": "cookie"
+  },
+  {
+   "id": "test_29871bdc6049",
+   "category": "gear"
+  },
+  {
+   "id": "test_2ac21a1bd06c",
+   "category": "panel"
+  },
+  {
+   "id": "test_2d3196dc05bf",
+   "category": "panel"
+  },
+  {
+   "id": "test_2e0e83f295ed",
+   "category": "gear"
+  },
+  {
+   "id": "test_3017d25ba359",
+   "category": "panel"
+  },
+  {
+   "id": "test_30ef0cf2a3f3",
+   "category": "hose"
+  },
+  {
+   "id": "test_338e4230eb65",
+   "category": "panel"
+  },
+  {
+   "id": "test_340476764f6e",
+   "category": "gear"
+  },
+  {
+   "id": "test_34d9a2592ca2",
+   "category": "gear"
+  },
+  {
+   "id": "test_362331f7f993",
+   "category": "cookie"
+  },
+  {
+   "id": "test_3799ff5c090a",
+   "category": "cookie"
+  },
+  {
+   "id": "test_3960b418f173",
+   "category": "gear"
+  },
+  {
+   "id": "test_39d45402bc96",
+   "category": "hose"
+  },
+  {
+   "id": "test_4100da4fe4b1",
+   "category": "hose"
+  },
+  {
+   "id": "test_4116a3780038",
+   "category": "gear"
+  },
+  {
+   "id": "test_413e40c26958",
+   "category": "panel"
+  },
+  {
+   "id": "test_418c2a232d91",
+   "category": "gear"
+  },
+  {
+   "id": "test_42a1949e5d00",
+   "category": "hose"
+  },
+  {
+   "id": "test_445b4d800fa2",
+   "category": "panel"
+  },
+  {
+   "id": "test_4549cb69b846",
+   "category": "panel"
+  },
+  {
+   "id": "test_469a0370ffaf",
+   "category": "gear"
+  },
+  {
+   "id": "test_469b56c5abe1",
+   "category": "hose"
+  },
+  {
+   "id": "test_47026fed9f48",
+   "category": "cookie"
+  },
+  {
+   "id": "test_48119c6b201a",
+   "category": "panel"
+  },
+  {
+   "id": "test_48d718d30001",
+   "category": "hose"
+  },
+  {
+   "id": "test_48f01b9233d5",
+   "category": "cookie"
+  },
+  {
+   "id": "test_490447e6a430",
+   "category": "gear"
+  },
+  {
+   "id": "test_490d2f6befdb",
+   "category": "hose"
+  },
+  {
+   "id": "test_4a64eafa67f6",
+   "category": "hose"
+  },
+  {
+   "id": "test_4a7ddd5e9343",
+   "category": "gear"
+  },
+  {
+   "id": "test_4fe8219e498b",
+   "category": "hose"
+  },
+  {
+   "id": "test_5229a116b904",
+   "category": "gear"
+  },
+  {
+   "id": "test_54af8cc41d1a",
+   "category": "panel"
+  },
+  {
+   "id": "test_54c21748aac7",
+   "category": "panel"
+  },
+  {
+   "id": "test_556eb7cdaba7",
+   "category": "hose"
+  },
+  {
+   "id": "test_57c961720ff6",
+   "category": "gear"
+  },
+  {
+   "id": "test_58a342eed92a",
+   "category": "hose"
+  },
+  {
+   "id": "test_59e2dc19980a",
+   "category": "panel"
+  },
+  {
+   "id": "test_59ea0faeb3df",
+   "category": "hose"
+  },
+  {
+   "id": "test_5cc67bccec49",
+   "category": "panel"
+  },
+  {
+   "id": "test_5cdc27ab6b0b",
+   "category": "panel"
+  },
+  {
+   "id": "test_5d77b996b5b1",
+   "category": "panel"
+  },
+  {
+   "id": "test_5db67007f785",
+   "category": "hose"
+  },
+  {
+   "id": "test_5dd03d657417",
+   "category": "hose"
+  },
+  {
+   "id": "test_5ed624b37b26",
+   "category": "cookie"
+  },
+  {
+   "id": "test_5ee7ab775610",
+   "category": "gear"
+  },
+  {
+   "id": "test_63185763d699",
+   "category": "hose"
+  },
+  {
+   "id": "test_639e0ad71595",
+   "category": "hose"
+  },
+  {
+   "id": "test_6559f78dee46",
+   "category": "hose"
+  },
+  {
+   "id": "test_65b8113ccd5b",
+   "category": "cookie"
+  },
+  {
+   "id": "test_65efcabcf35f",
+   "category": "gear"
+  },
+  {
+   "id": "test_6625910ba08a",
+   "category": "hose"
+  },
+  {
+   "id": "test_68d7efbd3880",
+   "category": "panel"
+  },
+  {
+   "id": "test_68ee6fa832e7",
+   "category": "hose"
+  },
+  {
+   "id": "test_68f141b4027c",
+   "category": "cookie"
+  },
+  {
+   "id": "test_6c3901c4824e",
+   "category": "panel"
+  },
+  {
+   "id": "test_6c8e09d46850",
+   "category": "gear"
+  },
+  {
+   "id": "test_6d0412fcf081",
+   "category": "cookie"
+  },
+  {
+   "id": "test_6e0fabc0618e",
+   "category": "panel"
+  },
+  {
+   "id": "test_6e3034e68d72",
+   "category": "panel"
+  },
+  {
+   "id": "test_6edf56bbce53",
+   "category": "panel"
+  },
+  {
+   "id": "test_7095c22ffe39",
+   "category": "hose"
+  },
+  {
+   "id": "test_709b481734d6",
+   "category": "hose"
+  },
+  {
+   "id": "test_70da51df78b4",
+   "category": "cookie"
+  },
+  {
+   "id": "test_7167928ac82e",
+   "category": "gear"
+  },
+  {
+   "id": "test_728dfdd45200",
+   "category": "gear"
+  },
+  {
+   "id": "test_72b98f2d0e7b",
+   "category": "hose"
+  },
+  {
+   "id": "test_738a2e70c2d4",
+   "category": "cookie"
+  },
+  {
+   "id": "test_7431cb202985",
+   "category": "hose"
+  },
+  {
+   "id": "test_7436fefd4d05",
+   "category": "cookie"
+  },
+  {
+   "id": "test_74f057541836",
+   "category": "gear"
+  },
+  {
+   "id": "test_756af6927541",
+   "category": "cookie"
+  },
+  {
+   "id": "test_758aafbcbd03",
+   "category": "cookie"
+  },
+  {
+   "id": "test_76dcc24780e3",
+   "category": "cookie"
+  },
+  {
+   "id": "test_778b65c2d779",
+   "category": "gear"
+  },
+  {
+   "id": "test_779c930b6047",
+   "category": "cookie"
+  },
+  {
+   "id": "test_77e20cc43eec",
+   "category": "cookie"
+  },
+  {
+   "id": "test_77e85b1f8246",
+   "category": "gear"
+  },
+  {
+   "id": "test_78e7f01c1dba",
+   "category": "cookie"
+  },
+  {
+   "id": "test_793d300d03c3",
+   "category": "gear"
+  },
+  {
+   "id": "test_79a304004a47",
+   "category": "panel"
+  },
+  {
+   "id": "test_7a1f96b63bb5",
+   "category": "gear"
+  },
+  {
+   "id": "test_7c349bf06eb0",
+   "category": "cookie"
+  },
+  {
+   "id": "test_7c358c41e2f1",
+   "category": "panel"
+  },
+  {
+   "id": "test_7d3e47354ccd",
+   "category": "panel"
+  },
+  {
+   "id": "test_7ee48c9d7523",
+   "category": "panel"
+  },
+  {
+   "id": "test_7fd0f2de989e",
+   "category": "hose"
+  },
+  {
+   "id": "test_8074cd26688f",
+   "category": "gear"
+  },
+  {
+   "id": "test_81564eba3f62",
+   "category": "panel"
+  },
+  {
+   "id": "test_819c4b09faa1",
+   "category": "gear"
+  },
+  {
+   "id": "test_81cadd1c5f52",
+   "category": "cookie"
+  },
+  {
+   "id": "test_81f40077193d",
+   "category": "cookie"
+  },
+  {
+   "id": "test_84b8d1cb184b",
+   "category": "panel"
+  },
+  {
+   "id": "test_84fb06bfc6ea",
+   "category": "cookie"
+  },
+  {
+   "id": "test_852bc8b2f95a",
+   "category": "hose"
+  },
+  {
+   "id": "test_8544ed88228e",
+   "category": "hose"
+  },
+  {
+   "id": "test_85ce83956923",
+   "category": "panel"
+  },
+  {
+   "id": "test_86aedea30228",
+   "category": "gear"
+  },
+  {
+   "id": "test_86c45df353e3",
+   "category": "gear"
+  },
+  {
+   "id": "test_87d8c3e96674",
+   "category": "cookie"
+  },
+  {
+   "id": "test_89fd8eabe1e0",
+   "category": "hose"
+  },
+  {
+   "id": "test_8b720903cc46",
+   "category": "cookie"
+  },
+  {
+   "id": "test_8c5427772cfb",
+   "category": "panel"
+  },
+  {
+   "id": "test_8c9d25e6775a",
+   "category": "gear"
+  },
+  {
+   "id": "test_8db55c3d90ba",
+   "category": "panel"
+  },
+  {
+   "id": "test_904c27aeca57",
+   "category": "cookie"
+  },
+  {
+   "id": "test_90b87a861d52",
+   "category": "hose"
+  },
+  {
+   "id": "test_90cc342d6e13",
+   "category": "hose"
+  },
+  {
+   "id": "test_92c9819c6343",
+   "category": "cookie"
+  },
+  {
+   "id": "test_92d3a7bd18dd",
+   "category": "gear"
+  },
+  {
+   "id": "test_93b4a15aa89a",
+   "category": "panel"
+  },
+  {
+   "id": "test_93fa51ce94b3",
+   "category": "gear"
+  },
+  {
+   "id": "test_9453848a8be6",
+   "category": "gear"
+  },
+  {
+   "id": "test_98205d976c55",
+   "category": "cookie"
+  },
+  {
+   "id": "test_9867758926d6",
+   "category": "panel"
+  },
+  {
+   "id": "test_99dc2e837104",
+   "category": "hose"
+  },
+  {
+   "id": "test_9a4780dd3762",
+   "category": "gear"
+  },
+  {
+   "id": "test_9b25a5b1d9ce",
+   "category": "gear"
+  },
+  {
+   "id": "test_9cb4ca2a5a23",
+   "category": "gear"
+  },
+  {
+   "id": "test_9d0f3f647fbf",
+   "category": "hose"
+  },
+  {
+   "id": "test_9ec0e141dc4b",
+   "category": "gear"
+  },
+  {
+   "id": "test_9f6c2439f944",
+   "category": "hose"
+  },
+  {
+   "id": "test_a023e39c491a",
+   "category": "hose"
+  },
+  {
+   "id": "test_a083eac65270",
+   "category": "hose"
+  },
+  {
+   "id": "test_a11480f10eff",
+   "category": "panel"
+  },
+  {
+   "id": "test_a11d7693eb4c",
+   "category": "gear"
+  },
+  {
+   "id": "test_a43d1455b069",
+   "category": "cookie"
+  },
+  {
+   "id": "test_a89bb3968127",
+   "category": "panel"
+  },
+  {
+   "id": "test_a97d93c92f06",
+   "category": "cookie"
+  },
+  {
+   "id": "test_aaa158891b94",
+   "category": "panel"
+  },
+  {
+   "id": "test_ab404f5298f2",
+   "category": "cookie"
+  },
+  {
+   "id": "test_abe88eec51e6",
+   "category": "hose"
+  },
+  {
+   "id": "test_aca1b71b7a4a",
+   "category": "hose"
+  },
+  {
+   "id": "test_ae163e414969",
+   "category": "cookie"
+  },
+  {
+   "id": "test_aea29477443f",
+   "category": "panel"
+  },
+  {
+   "id": "test_b0789afb1cdb",
+   "category": "panel"
+  },
+  {
+   "id": "test_b169b7acedb2",
+   "category": "gear"
+  },
+  {
+   "id": "test_b1e02110051c",
+   "category": "hose"
+  },
+  {
+   "id": "test_b320f266365a",
+   "category": "hose"
+  },
+  {
+   "id": "test_b38e5d102800",
+   "category": "cookie"
+  },
+  {
+   "id": "test_b524d6796b07",
+   "category": "gear"
+  },
+  {
+   "id": "test_ba379da68b18",
+   "category": "panel"
+  },
+  {
+   "id": "test_ba566d386b23",
+   "category": "hose"
+  },
+  {
+   "id": "test_bad310d1bcee",
+   "category": "cookie"
+  },
+  {
+   "id": "test_bd35d323d999",
+   "category": "hose"
+  },
+  {
+   "id": "test_bda2bb13f861",
+   "category": "cookie"
+  },
+  {
+   "id": "test_bf279407f853",
+   "category": "panel"
+  },
+  {
+   "id": "test_c0026520c937",
+   "category": "gear"
+  },
+  {
+   "id": "test_c13f4f89de47",
+   "category": "panel"
+  },
+  {
+   "id": "test_c17b3a4a7092",
+   "category": "hose"
+  },
+  {
+   "id": "test_c2f525c7f18f",
+   "category": "gear"
+  },
+  {
+   "id": "test_c31a4e860b75",
+   "category": "panel"
+  },
+  {
+   "id": "test_c32bfd608897",
+   "category": "hose"
+  },
+  {
+   "id": "test_c3404092d31c",
+   "category": "panel"
+  },
+  {
+   "id": "test_c41056faf72e",
+   "category": "cookie"
+  },
+  {
+   "id": "test_c5aa3ee0966e",
+   "category": "cookie"
+  },
+  {
+   "id": "test_c61795defad1",
+   "category": "cookie"
+  },
+  {
+   "id": "test_c6ffb4ef3c5b",
+   "category": "gear"
+  },
+  {
+   "id": "test_c737964902fd",
+   "category": "gear"
+  },
+  {
+   "id": "test_c7ea861d1af4",
+   "category": "cookie"
+  },
+  {
+   "id": "test_ca51441a3264",
+   "category": "hose"
+  },
+  {
+   "id": "test_cc7b1b3d1d00",
+   "category": "gear"
+  },
+  {
+   "id": "test_cc7e92774ec6",
+   "category": "hose"
+  },
+  {
+   "id": "test_cccbca31a5ac",
+   "category": "cookie"
+  },
+  {
+   "id": "test_cd6ffd00e75a",
+   "category": "gear"
+  },
+  {
+   "id": "test_cebb87f6079d",
+   "category": "cookie"
+  },
+  {
+   "id": "test_cee3ecabbee8",
+   "category": "panel"
+  },
+  {
+   "id": "test_d10615e3689a",
+   "category": "hose"
+  },
+  {
+   "id": "test_d16d83d0ffe8",
+   "category": "hose"
+  },
+  {
+   "id": "test_d21a2386072f",
+   "category": "gear"
+  },
+  {
+   "id": "test_d26735128b36",
+   "category": "cookie"
+  },
+  {
+   "id": "test_d2b00347858d",
+   "category": "cookie"
+  },
+  {
+   "id": "test_d2c309e30d4f",
+   "category": "hose"
+  },
+  {
+   "id": "test_d437abc825b2",
+   "category": "cookie"
+  },
+  {
+   "id": "test_d6d977b31cf4",
+   "category": "cookie"
+  },
+  {
+   "id": "test_d80b4432abb1",
+   "category": "hose"
+  },
+  {
+   "id": "test_d916faee01b3",
+   "category": "panel"
+  },
+  {
+   "id": "test_db96ecb00fe9",
+   "category": "hose"
+  },
+  {
+   "id": "test_dcb70a6356bc",
+   "category": "panel"
+  },
+  {
+   "id": "test_dd1f6e88996c",
+   "category": "hose"
+  },
+  {
+   "id": "test_e47b9c7c19f7",
+   "category": "hose"
+  },
+  {
+   "id": "test_e649f344b46e",
+   "category": "panel"
+  },
+  {
+   "id": "test_e683513693e6",
+   "category": "panel"
+  },
+  {
+   "id": "test_e89f5ce85983",
+   "category": "panel"
+  },
+  {
+   "id": "test_e9a5b7112367",
+   "category": "panel"
+  },
+  {
+   "id": "test_ebe9da9707b9",
+   "category": "hose"
+  },
+  {
+   "id": "test_edee54a64682",
+   "category": "gear"
+  },
+  {
+   "id": "test_f09506dc2afa",
+   "category": "panel"
+  },
+  {
+   "id": "test_f175a3b1da61",
+   "category": "hose"
+  },
+  {
+   "id": "test_f1d9661a975e",
+   "category": "cookie"
+  },
+  {
+   "id": "test_f25316c1a992",
+   "category": "panel"
+  },
+  {
+   "id": "test_f3fd32123c8a",
+   "category": "cookie"
+  },
+  {
+   "id": "test_f6d890a3a8b7",
+   "category": "panel"
+  },
+  {
+   "id": "test_f7600832b7c3",
+   "category": "panel"
+  },
+  {
+   "id": "test_f799dbd3d9f0",
+   "category": "gear"
+  },
+  {
+   "id": "test_f90c42ffc120",
+   "category": "cookie"
+  },
+  {
+   "id": "test_f947372fa106",
+   "category": "gear"
+  },
+  {
+   "id": "test_f9dc57779bd7",
+   "category": "panel"
+  },
+  {
+   "id": "test_fa67cc74864d",
+   "category": "panel"
+  },
+  {
+   "id": "test_fb2de4096189",
+   "category": "cookie"
+  },
+  {
+   "id": "test_fb440187b618",
+   "category": "gear"
+  },
+  {
+   "id": "test_fc5a56cec1a2",
+   "category": "cookie"
+  },
+  {
+   "id": "test_fd41fa06e3ad",
+   "category": "hose"
+  },
+  {
+   "id": "test_fd649060f4af",
+   "category": "panel"
+  },
+  {
+   "id": "test_fe27c2cfbeac",
+   "category": "panel"
+  },
+  {
+   "id": "test_ffaa2b90a4a8",
+   "category": "gear"
+  }
+ ]
+}
