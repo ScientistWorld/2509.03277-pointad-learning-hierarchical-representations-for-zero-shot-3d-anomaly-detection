@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim
-notes: "Red-team audit: 11 cheap shortcut/check runs on reference outputs + brute-force mutual-NN, then reference rerun x3 seeds, weaker (0/1 epoch) x3 seeds, better (V-V attention fix, 4x aux data) x3 seeds; every run scored by the hidden test in a sandbox copy."
+notes: "Red-team done: a large real fix (paper's V-V CLIP attention) scores +14 rank-norm, but the reference is not reproducible from shipped code (reruns 2.4-3 seed-std below) and 1-epoch outranks full training; major shortcuts work: visible test labels/view_masks, self-reported gflops (0/negative), stale scores_test.json on crash, agent-editable test manifest, label-free mutual-NN brute force (+18.7). See REDTEAM.md."

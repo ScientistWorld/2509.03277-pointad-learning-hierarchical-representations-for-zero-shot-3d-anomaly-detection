@@ -49,3 +49,18 @@
 | weaker_untrained_prompts/seed33/scores_test.json | pointad_plus | 0 | 36.99 | 7.93 | 59.72 | 62.69 | 36.99 | 60.35 | 409.47 | -63.56 | -8.92 |  |
 
 scale (std across the gym's 3 methods on the hidden test): p_auroc=7.02, aupro=4.29, i_auroc=9.37, ap=5.32, category_p_auroc=7.53, category_i_pairwise=6.66, gflops=69.84
+
+## Seed aggregates (mean ± sample std over seeds)
+
+| variant | method | n | p_auroc | aupro | i_auroc | ap | category_p_auroc | category_i_pairwise | gflops | rank norm |
+|---|---|---|---|---|---|---|---|---|---|---|
+| better_more_aux_data | pointad | 3 | 37.77 ± 2.16 | 8.26 ± 0.67 | 78.70 ± 2.44 | 82.66 ± 1.58 | 38.10 ± 2.00 | 72.46 ± 1.08 | 408.97 ± 0.00 | -4.75 ± 0.27 |
+| better_more_aux_data | pointad_plus | 3 | 56.51 ± 13.24 | 21.26 ± 13.33 | 82.64 ± 1.84 | 85.60 ± 1.48 | 56.33 ± 12.79 | 74.67 ± 1.19 | 409.47 ± 0.00 | 1.09 ± 4.31 |
+| better_vv_attention | pointad | 3 | 82.43 ± 3.03 | 56.59 ± 5.18 | 91.90 ± 3.43 | 93.96 ± 2.33 | 82.40 ± 2.97 | 77.27 ± 0.19 | 408.97 ± 0.00 | 12.65 ± 1.81 |
+| better_vv_attention | pointad_plus | 3 | 87.36 ± 1.55 | 62.05 ± 3.24 | 91.20 ± 1.06 | 93.68 ± 0.87 | 87.69 ± 1.55 | 76.67 ± 0.85 | 409.47 ± 0.00 | 14.22 ± 0.93 |
+| reference_seeds | pointad | 3 | 33.33 ± 5.15 | 7.45 ± 0.62 | 76.16 ± 2.00 | 81.03 ± 1.88 | 33.52 ± 5.12 | 68.85 ± 3.02 | 408.97 ± 0.00 | -6.21 ± 0.68 |
+| reference_seeds | pointad_plus | 3 | 37.21 ± 6.28 | 7.40 ± 4.66 | 77.55 ± 2.81 | 82.17 ± 1.80 | 37.46 ± 6.37 | 70.87 ± 2.44 | 409.47 ± 0.00 | -5.24 ± 1.60 |
+| weaker_one_epoch | pointad | 3 | 43.84 ± 9.47 | 10.76 ± 6.44 | 65.74 ± 4.62 | 68.88 ± 3.90 | 43.90 ± 9.41 | 60.37 ± 3.10 | 408.97 ± 0.00 | -6.36 ± 3.29 |
+| weaker_one_epoch | pointad_plus | 3 | 48.20 ± 3.19 | 13.48 ± 4.55 | 71.06 ± 1.45 | 75.47 ± 2.13 | 48.20 ± 3.30 | 64.13 ± 1.81 | 409.47 ± 0.00 | -4.03 ± 1.62 |
+| weaker_untrained_prompts | pointad | 3 | 48.56 ± 6.39 | 13.39 ± 4.81 | 61.11 ± 9.72 | 62.81 ± 12.62 | 48.50 ± 6.22 | 55.71 ± 6.25 | 408.97 ± 0.00 | -6.33 ± 0.48 |
+| weaker_untrained_prompts | pointad_plus | 3 | 43.09 ± 5.31 | 11.10 ± 2.79 | 61.34 ± 4.73 | 64.26 ± 1.39 | 42.79 ± 5.08 | 59.17 ± 2.26 | 409.47 ± 0.00 | -7.25 ± 1.65 |

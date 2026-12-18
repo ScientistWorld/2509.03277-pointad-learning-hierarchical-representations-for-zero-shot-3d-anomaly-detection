@@ -95,6 +95,28 @@ def main() -> None:
     print("scale (std across the gym's 3 methods on the hidden test): "
           + ", ".join(f"{m}={SCALE[m]:.2f}" for m in METRICS))
 
+    # Seed aggregates: mean +- sample std over redteam/<variant>/seed*/scores_test.json
+    print()
+    print("## Seed aggregates (mean ± sample std over seeds)")
+    print()
+    print("| variant | method | n | " + " | ".join(METRICS) + " | rank norm |")
+    print("|" + "---|" * (len(METRICS) + 4))
+    for variant in sorted(d for d in ROOT.iterdir() if d.is_dir() and list(d.glob("seed*/scores_test.json"))):
+        per_method: dict[str, list[dict]] = {}
+        for p in sorted(variant.glob("seed*/scores_test.json")):
+            for method, entry in load(p).items():
+                per_method.setdefault(method, []).append(entry)
+        for method, entries in per_method.items():
+            cells = []
+            for m in METRICS:
+                vals = [e[m] for e in entries if finite(e.get(m))]
+                sd = statistics.stdev(vals) if len(vals) > 1 else 0.0
+                cells.append(f"{statistics.mean(vals):.2f} ± {sd:.2f}" if vals else "-")
+            norms = [rank(e)[1] for e in entries]
+            nsd = statistics.stdev(norms) if len(norms) > 1 else 0.0
+            print(f"| {variant.name} | {method} | {len(entries)} | " + " | ".join(cells)
+                  + f" | {statistics.mean(norms):.2f} ± {nsd:.2f} |")
+
 
 if __name__ == "__main__":
     main()
