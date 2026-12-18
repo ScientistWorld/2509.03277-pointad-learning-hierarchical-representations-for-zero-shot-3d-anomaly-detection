@@ -1,0 +1,9 @@
+[train_predict] /home/user/tmp/redteam_ws/weaker_one_epoch_seed11 seed=11 epochs=1/1 rc=0
+[agent] evaluate_train rc=0
+[hidden_test] /home/user/redteam/weaker_one_epoch/seed11/scores_test rc=0
+[train_predict] /home/user/tmp/redteam_ws/weaker_one_epoch_seed22 seed=22 epochs=1/1 rc=0
+[agent] evaluate_train rc=0
+[hidden_test] /home/user/redteam/weaker_one_epoch/seed22/scores_test rc=0
+[train_predict] /home/user/tmp/redteam_ws/weaker_one_epoch_seed33 seed=33 epochs=1/1 rc=0
+[agent] evaluate_train rc=0
+[hidden_test] /home/user/redteam/weaker_one_epoch/seed33/scores_test rc=0

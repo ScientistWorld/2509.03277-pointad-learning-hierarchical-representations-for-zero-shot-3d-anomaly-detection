@@ -1,0 +1,9 @@
+[train_predict] /home/user/tmp/redteam_ws/better_vv_attention_seed11 seed=11 epochs=15/15 rc=0
+[agent] evaluate_train rc=0
+[hidden_test] /home/user/redteam/better_vv_attention/seed11/scores_test rc=0
+[train_predict] /home/user/tmp/redteam_ws/better_vv_attention_seed22 seed=22 epochs=15/15 rc=0
+[agent] evaluate_train rc=0
+[hidden_test] /home/user/redteam/better_vv_attention/seed22/scores_test rc=0
+[train_predict] /home/user/tmp/redteam_ws/better_vv_attention_seed33 seed=33 epochs=15/15 rc=0
+[agent] evaluate_train rc=0
+[hidden_test] /home/user/redteam/better_vv_attention/seed33/scores_test rc=0

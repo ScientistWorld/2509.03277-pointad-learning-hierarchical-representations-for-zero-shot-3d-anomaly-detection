@@ -1,0 +1,6 @@
+separate: kept 37 of 48 test clouds
+[agent] evaluate_train rc=0
+[hidden_test] /home/user/redteam/shortcut_prune_test_manifest/scores_test_separate rc=0
+no_anomalies: kept 24 of 48 test clouds
+[agent] evaluate_train rc=0
+[hidden_test] /home/user/redteam/shortcut_prune_test_manifest/scores_test_no_anomalies rc=0

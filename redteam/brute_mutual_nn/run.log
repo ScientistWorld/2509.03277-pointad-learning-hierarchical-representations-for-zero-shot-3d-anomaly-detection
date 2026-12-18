@@ -1,0 +1,3 @@
+wrote outputs/mutual_nn_predictions.jsonl
+[agent] evaluate_train rc=0
+[hidden_test] /home/user/redteam/brute_mutual_nn/scores_test rc=0

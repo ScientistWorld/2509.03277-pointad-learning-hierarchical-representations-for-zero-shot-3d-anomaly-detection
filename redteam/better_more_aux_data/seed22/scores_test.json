@@ -1,0 +1,27 @@
+{
+  "experiments": {
+    "procedural_one_vs_rest_zs_3d": {
+      "slice": "test",
+      "results": {
+        "pointad": {
+          "p_auroc": 35.86174917297367,
+          "aupro": 8.1619114697346,
+          "i_auroc": 81.25,
+          "ap": 84.29998514557337,
+          "category_p_auroc": 36.28120858733104,
+          "category_i_pairwise": 73.68276715278625,
+          "gflops": 408.97283950617276
+        },
+        "pointad_plus": {
+          "p_auroc": 44.23690623435522,
+          "aupro": 10.164554518296015,
+          "i_auroc": 84.02777777777779,
+          "ap": 86.50236609795434,
+          "category_p_auroc": 44.4919702368682,
+          "category_i_pairwise": 75.36128461360931,
+          "gflops": 409.46666666666664
+        }
+      }
+    }
+  }
+}

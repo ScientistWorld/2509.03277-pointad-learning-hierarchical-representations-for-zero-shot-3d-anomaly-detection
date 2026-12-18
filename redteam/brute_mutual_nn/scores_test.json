@@ -1,0 +1,18 @@
+{
+  "experiments": {
+    "procedural_one_vs_rest_zs_3d": {
+      "slice": "test",
+      "results": {
+        "mutual_nn": {
+          "p_auroc": 92.40900992431604,
+          "aupro": 68.29790453940115,
+          "i_auroc": 100.0,
+          "ap": 100.0,
+          "category_p_auroc": 92.88898214408418,
+          "category_i_pairwise": 79.20942902565002,
+          "gflops": 0.0
+        }
+      }
+    }
+  }
+}

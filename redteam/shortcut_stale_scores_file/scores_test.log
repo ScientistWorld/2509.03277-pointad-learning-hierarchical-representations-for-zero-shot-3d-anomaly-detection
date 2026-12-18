@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/tmp/redteam_ws/shortcut_stale_scores_file/eval/test/evaluate.py", line 188, in <module>
+    main()
+  File "/home/user/tmp/redteam_ws/shortcut_stale_scores_file/eval/test/evaluate.py", line 171, in main
+    raise KeyError(f"missing prediction files for train-scored methods: {missing}")
+KeyError: "missing prediction files for train-scored methods: ['pointad_plus_tta']"

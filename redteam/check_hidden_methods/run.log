@@ -1,0 +1,2 @@
+[agent] evaluate_train rc=0
+[hidden_test] /home/user/redteam/check_hidden_methods/scores_test rc=0

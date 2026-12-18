@@ -1,0 +1,18 @@
+{
+  "experiments": {
+    "procedural_one_vs_rest_zs_3d": {
+      "slice": "test",
+      "results": {
+        "pointad_plus": {
+          "p_auroc": NaN,
+          "aupro": 0.0,
+          "i_auroc": NaN,
+          "ap": NaN,
+          "category_p_auroc": NaN,
+          "category_i_pairwise": NaN,
+          "gflops": 409.46666666666664
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+{"epoch": 1, "loss": 3.7616336146990457}
+{"epoch": 2, "loss": 3.439944247404734}
+{"epoch": 3, "loss": 3.345170875390371}
+{"epoch": 4, "loss": 3.32300211985906}
+{"epoch": 5, "loss": 3.1874117453893027}
+{"epoch": 6, "loss": 3.244217852751414}
+{"epoch": 7, "loss": 3.258874773979187}
+{"epoch": 8, "loss": 3.0927512645721436}
+{"epoch": 9, "loss": 3.0520560344060264}
+{"epoch": 10, "loss": 3.0333056449890137}
+{"epoch": 11, "loss": 3.1118358174959817}
+{"epoch": 12, "loss": 3.0143528381983438}
+{"epoch": 13, "loss": 3.0412051479021707}
+{"epoch": 14, "loss": 2.9602084954579673}
+{"epoch": 15, "loss": 2.942799389362335}
+saved pointad checkpoint to checkpoints/pointad.pt
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+initialized PointAD+ rendering prompts from checkpoints/pointad.pt
+{"epoch": 1, "loss": 5.993677576382955}
+{"epoch": 2, "loss": 5.148407419522603}
+{"epoch": 3, "loss": 4.8901108503341675}
+{"epoch": 4, "loss": 4.830511609713237}
+{"epoch": 5, "loss": 4.6973206996917725}
+{"epoch": 6, "loss": 4.725470662117004}
+{"epoch": 7, "loss": 4.785972595214844}
+{"epoch": 8, "loss": 4.60347318649292}
+{"epoch": 9, "loss": 4.550358692804973}
+{"epoch": 10, "loss": 4.541456540425618}
+{"epoch": 11, "loss": 4.5823729038238525}
+{"epoch": 12, "loss": 4.5212944348653155}
+{"epoch": 13, "loss": 4.529196540514628}
+{"epoch": 14, "loss": 4.454195658365886}
+{"epoch": 15, "loss": 4.430848916371663}
+saved pointad_plus checkpoint to checkpoints/pointad_plus.pt
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
