@@ -9,7 +9,7 @@ from torch.utils.data import DataLoader
 
 from data.dataset import PointADDataset, collate_samples
 from method.model import ModelConfig, PointADPlus
-from method.train import move, set_determinism
+from method.train import move, pick_device, set_determinism
 
 
 def main() -> None:
@@ -23,7 +23,7 @@ def main() -> None:
     parser.add_argument("--cpu", action="store_true")
     args = parser.parse_args()
     set_determinism(0)
-    device = torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
+    device = pick_device(args.cpu)
     ckpt = torch.load(args.checkpoint, map_location="cpu")
     cfg = ModelConfig(**ckpt["cfg"])
     variant = ckpt.get("variant", "pointad_plus")
@@ -47,7 +47,7 @@ def main() -> None:
                         "id": sid,
                         "method": name,
                         "image_score": float(image_score[i]),
-                        "point_scores": [round(v, 7) for v in amap[i].tolist()],
+                        "point_scores": [float(f"{v:.6g}") for v in amap[i].tolist()],  # 6 significant digits
                     }) + "\n")
     tmp.replace(out)
     print(f"wrote {name} predictions for splits {args.splits} to {out}")

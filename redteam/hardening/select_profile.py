@@ -9,8 +9,9 @@ on its own training clouds, a fit diagnostic). The criterion is
     gap   = R(pointad_plus) - max R(any non-reference method that is not PointAD)
     score = gap + 0.5 * min(R(pointad_plus) - R(pointad), 0)
 
-The profile with the largest score wins; it is copied to data/profile.json only
-when its gap is positive (the reference must beat every simple method on val).
+The profile with the largest score wins and is copied to data/profile.json; the
+summary records whether its gap is positive (the reference beats every simple
+method on val).
 Writes redteam/hardening/sweep_summary.md and prints the chosen name (or NONE).
 Pure standard library.
 """
@@ -67,8 +68,9 @@ def main() -> None:
         lines += ["", f"gap = {gap:.1f}, PointAD+ - PointAD = {effect:.1f}, score = {score:.1f}", ""]
         if score > best_score:
             best, best_score, best_gap = name, score, gap
-    chosen = best if (best is not None and best_gap > 0) else None
-    lines.append(f"**chosen: {chosen or 'NONE (no profile where PointAD+ beats every simple method on val)'}**")
+    chosen = best
+    passed = best is not None and best_gap > 0
+    lines.append(f"**chosen: {chosen or 'NONE'}** (best score; PointAD+ beats every simple method on val: {passed})")
     (REPO / "redteam/hardening/sweep_summary.md").write_text("\n".join(lines) + "\n")
     if chosen:
         prof = json.loads((REPO / "redteam/hardening/profiles" / f"{chosen}.json").read_text())

@@ -1,4 +1,4 @@
-# Calibration sweep of the substitute-data profile (val categories)
+# Sweep in job B (592f23d1-9c2): profiles A and B scored; E, C, D hit CUDA OOM (another process on the shared GPU). PointAD+ point scores here were rounded to 7 decimals (precision bug, fixed afterwards).
 
 R = p_auroc + aupro + i_auroc + 0.5 ap. gap = R(PointAD+) - best R among baseline, rules and memory bank.
 

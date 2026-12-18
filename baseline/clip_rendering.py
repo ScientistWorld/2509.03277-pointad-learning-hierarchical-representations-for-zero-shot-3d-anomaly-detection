@@ -83,7 +83,12 @@ def main() -> None:
     parser.add_argument("--cpu", action="store_true")
     args = parser.parse_args()
     torch.backends.cuda.matmul.allow_tf32 = True
-    device = torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
+    device = torch.device("cpu")
+    if torch.cuda.is_available() and not args.cpu:  # the visible GPU with the most free memory
+        free = [torch.cuda.mem_get_info(i)[0] for i in range(torch.cuda.device_count())]
+        best = max(range(len(free)), key=free.__getitem__)
+        torch.cuda.set_device(best)
+        device = torch.device(f"cuda:{best}")
     model, tok = load_clip(device)
     text_cache: dict[str, torch.Tensor] = {}
     out = Path(args.out)
@@ -125,7 +130,7 @@ def main() -> None:
                         "id": sid,
                         "method": "clip_rendering",
                         "image_score": float(image_score),
-                        "point_scores": [round(x, 7) for x in amap.cpu().tolist()],
+                        "point_scores": [float(f"{x:.6g}") for x in amap.cpu().tolist()],
                     }) + "\n")
     tmp.replace(out)
     print(f"wrote clip_rendering predictions for {args.splits} to {out}")

@@ -38,6 +38,7 @@ POINTS_PER_CLOUD = int(PROFILE.get("points", 4096))
 DEFECT_SIZE = float(PROFILE.get("defect_size_scale", 1.0))
 DEFECT_AMP = float(PROFILE.get("defect_amp_scale", 1.0))
 JITTER = float(PROFILE.get("jitter", 0.003))
+DESIGN_FEATURES = tuple(int(x) for x in PROFILE.get("design_features", (0, 0)))  # (min, max) per object
 QUANT_LO, QUANT_HI = -1.05, 1.05
 
 
@@ -309,6 +310,59 @@ def _smooth_noise(xy: np.ndarray, scale: float, rng: np.random.Generator, terms:
     return np.sin(xy @ f.T + ph).mean(axis=1)
 
 
+def _smoothstep(x: np.ndarray) -> np.ndarray:
+    """0 for x <= -0.5, 1 for x >= 0.5, smooth in between."""
+    t = np.clip(x + 0.5, 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def add_design_features(points: np.ndarray, normals: np.ndarray, rng: np.random.Generator, count: int):
+    """Normal (non-defective) manufactured details at random places: a boss or socket,
+    a ring, a slot or rib, a shallow rectangular recess or plateau, a row of pins.
+    They are crisp and regular (sharp-edged primitives), while defects are irregular.
+    Every instance, normal or anomalous, carries ``count`` of them."""
+    p = points.copy()
+    n = len(p)
+    kinds = []
+    edge = 0.025
+    for _ in range(count):
+        kind = str(rng.choice(["boss", "ring", "slot", "recess", "pins"]))
+        ci = int(rng.integers(0, n))
+        nc = normals[ci] / (np.linalg.norm(normals[ci]) + 1e-12)
+        if rng.random() < 0.5:
+            nc = -nc
+        t1, t2 = _tangent_frame(nc, rng)
+        rel = p - p[ci]
+        a1, a2, h = rel @ t1, rel @ t2, rel @ nc
+        keep = (np.abs(normals @ nc) > 0.5) & (np.abs(h) < 0.25)
+        amp = rng.uniform(0.03, 0.07) * DEFECT_AMP
+        if kind == "boss":
+            R = rng.uniform(0.05, 0.11) * DEFECT_SIZE
+            w = _smoothstep((R - np.hypot(a1, a2)) / edge)
+        elif kind == "ring":
+            R = rng.uniform(0.08, 0.15) * DEFECT_SIZE
+            half = rng.uniform(0.015, 0.025) * DEFECT_SIZE
+            w = _smoothstep((half - np.abs(np.hypot(a1, a2) - R)) / edge)
+        elif kind == "slot":
+            L = rng.uniform(0.15, 0.35) * DEFECT_SIZE
+            W = rng.uniform(0.02, 0.035) * DEFECT_SIZE
+            w = _smoothstep((L / 2 - np.abs(a1)) / edge) * _smoothstep((W / 2 - np.abs(a2)) / edge)
+        elif kind == "recess":
+            A = rng.uniform(0.08, 0.16) * DEFECT_SIZE
+            B = rng.uniform(0.06, 0.12) * DEFECT_SIZE
+            amp *= 0.6
+            w = _smoothstep((A - np.abs(a1)) / edge) * _smoothstep((B - np.abs(a2)) / edge)
+        else:  # pins: a row of three small bosses
+            r = rng.uniform(0.025, 0.04) * DEFECT_SIZE
+            gap = rng.uniform(2.6, 3.5) * r
+            w = np.zeros(n)
+            for j in (-1, 0, 1):
+                w = np.maximum(w, _smoothstep((r - np.hypot(a1 - j * gap, a2)) / edge))
+        p += (amp * w * keep)[:, None] * nc[None, :]
+        kinds.append(kind)
+    return p, kinds
+
+
 def inject_defect(points: np.ndarray, normals: np.ndarray, rng: np.random.Generator, kind: str | None = None):
     """Apply one local defect in place-free fashion. Returns (points, mask)."""
     p = points.copy()
@@ -383,6 +437,9 @@ def make_instance(family_fn: Callable, anomalous: bool, rng: np.random.Generator
     """Returns (points float32 (N,3), region labels uint8 (N,), defect kinds)."""
     for _ in range(50):
         pts, _ = family_fn(rng, n_points)
+        if DESIGN_FEATURES[1] > 0:
+            count = int(rng.integers(DESIGN_FEATURES[0], DESIGN_FEATURES[1] + 1))
+            pts, _ = add_design_features(pts, estimate_normals(pts), rng, count)
         labels = np.zeros(n_points, dtype=np.uint8)
         kinds: list[str] = []
         if anomalous:

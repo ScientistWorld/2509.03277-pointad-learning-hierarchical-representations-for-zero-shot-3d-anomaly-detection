@@ -27,6 +27,22 @@ def set_determinism(seed: int) -> None:
     torch.use_deterministic_algorithms(True, warn_only=True)
 
 
+def pick_device(cpu: bool = False) -> torch.device:
+    """The visible GPU with the most free memory (a shared node may show GPUs used by other jobs)."""
+    if cpu or not torch.cuda.is_available():
+        return torch.device("cpu")
+    best, best_free = 0, -1
+    for i in range(torch.cuda.device_count()):
+        try:
+            free, _ = torch.cuda.mem_get_info(i)
+        except Exception:
+            continue
+        if free > best_free:
+            best, best_free = i, free
+    torch.cuda.set_device(best)
+    return torch.device(f"cuda:{best}")
+
+
 def move(batch: dict[str, object], device: torch.device) -> dict[str, torch.Tensor]:
     return {k: v.to(device) for k, v in batch.items() if torch.is_tensor(v)}
 
@@ -65,7 +81,7 @@ def collate_cache(entries: list[dict[str, torch.Tensor]]) -> dict[str, torch.Ten
 
 def train(args: argparse.Namespace) -> None:
     set_determinism(args.seed)
-    device = torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
+    device = pick_device(args.cpu)
     layers = tuple(int(x) for x in str(args.feature_layers).split(",") if x.strip())
     cfg = ModelConfig(local_mode=args.local_mode, neighbors=args.neighbors, feature_layers=layers)
     model = PointADPlus(cfg, pointad_only=args.variant == "pointad").to(device)
