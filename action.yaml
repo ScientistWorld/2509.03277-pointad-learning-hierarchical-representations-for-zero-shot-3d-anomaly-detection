@@ -3,6 +3,6 @@
 # only after your turn ends.
 action: submit
 gpus: 1
-test: true
+test: false
 milestone: core_claim
-notes: "Calibration of the rebuilt substitute: build hidden/visible splits, inspect renders, score hand-written rules + transductive memory bank, run CLIP+R baseline and reference PointAD/PointAD+ (seed 11) through both evaluators."
+notes: "Hardening job B. Calibration (job A) showed the reference localising below chance and hand-written geometric rules beating it: the 4096-point splat renders had holes and the defects were nearly invisible. Renderer now uses density-adaptive (hole-free) splats, camera-oriented normals and oblique Phong lighting; generator gets profile knobs (points, defect size/depth). Step 1 sweeps 5 profiles on val only (CLIP baseline, PointAD, PointAD+, rules, memory bank, in-sample fit) and selects one where PointAD+ beats every simple method; step 2 runs the final protocol on it (hidden test rebuilt, 3 seeds, weaker/better variants, rules, shortcut attempts through evaluate_test.sh, end-to-end reproduce.sh)."

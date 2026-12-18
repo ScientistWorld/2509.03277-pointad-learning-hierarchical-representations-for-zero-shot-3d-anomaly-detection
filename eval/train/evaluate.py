@@ -76,11 +76,11 @@ def pro_auc(neg: np.ndarray, regions: list[np.ndarray]) -> float:
     return float(np.trapz(qx, fx) / MAX_FPR * 100)
 
 
-def load_val(root: Path) -> tuple[dict[str, dict], list[str]]:
+def load_val(root: Path, split: str = "val") -> tuple[dict[str, dict], list[str]]:
     manifest = json.loads((root / "manifest.json").read_text())
     samples, cats = {}, []
     for s in manifest["samples"]:
-        if s["split"] != "val":
+        if s["split"] != split:
             continue
         arr = np.load(root / s["file"])
         samples[s["id"]] = {"category": s["category"], "label": int(arr["image_label"]), "point_labels": arr["point_labels"]}
@@ -137,8 +137,9 @@ def main() -> int:
     ap.add_argument("--data", default="data/procedural_3dad")
     ap.add_argument("--outputs", default="outputs")
     ap.add_argument("--out", default="scoring/scores_train.json")
+    ap.add_argument("--split", default="val", choices=["val", "train"], help="labeled split to score (default: val)")
     args = ap.parse_args()
-    samples, cats = load_val(Path(args.data))
+    samples, cats = load_val(Path(args.data), args.split)
     results = {}
     for path in sorted(Path(args.outputs).glob("*.jsonl")):
         name = path.stem

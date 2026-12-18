@@ -66,7 +66,8 @@ def collate_cache(entries: list[dict[str, torch.Tensor]]) -> dict[str, torch.Ten
 def train(args: argparse.Namespace) -> None:
     set_determinism(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
-    cfg = ModelConfig(local_mode=args.local_mode, neighbors=args.neighbors)
+    layers = tuple(int(x) for x in str(args.feature_layers).split(",") if x.strip())
+    cfg = ModelConfig(local_mode=args.local_mode, neighbors=args.neighbors, feature_layers=layers)
     model = PointADPlus(cfg, pointad_only=args.variant == "pointad").to(device)
     if args.init_render_checkpoint:
         init = torch.load(args.init_render_checkpoint, map_location=device)
@@ -121,6 +122,7 @@ def main() -> None:
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--neighbors", type=int, default=10)
     parser.add_argument("--local-mode", choices=["vv", "plain", "raw"], default="vv")
+    parser.add_argument("--feature-layers", default="24", help="comma-separated vision blocks fused into the local features")
     parser.add_argument("--seed", type=int, default=11)
     parser.add_argument("--cpu", action="store_true")
     parser.add_argument("--init-render-checkpoint", default="")

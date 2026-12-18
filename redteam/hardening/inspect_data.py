@@ -37,13 +37,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--png-dir", default="tmp/render_samples")
     ap.add_argument("--per-category", type=int, default=3)
+    ap.add_argument("--data", default="data/procedural_3dad")
+    ap.add_argument("--splits", nargs="+", default=["train", "val", "test"])
     args = ap.parse_args()
     out = Path(args.png_dir)
     out.mkdir(parents=True, exist_ok=True)
-    hidden = json.loads(Path("eval/test/hidden_labels.json").read_text())["samples"]
+    hidden = json.loads(Path("eval/test/hidden_labels.json").read_text())["samples"] if "test" in args.splits else {}
 
-    for split in ("train", "val", "test"):
-        ds = PointADDataset(split=split)
+    for split in args.splits:
+        ds = PointADDataset(args.data, split=split)
         stats = defaultdict(lambda: {"n": 0, "anom": 0, "kinds": Counter(), "lab_frac": [], "vis_any": [], "vis_mean": []})
         rows = defaultdict(list)
         for i, meta in enumerate(ds.samples):

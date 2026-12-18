@@ -48,6 +48,7 @@ class ModelConfig:
     temperature: float = 0.07
     local_mode: str = "vv"          # "vv" (DPAM, paper), "plain" (ln_post+proj), "raw" (proj only)
     vv_layers: int = 19             # AnomalyCLIP DPAM_layer=20 -> last 19 blocks
+    feature_layers: tuple = (24,)   # vision blocks whose patch tokens form the local features (fused by averaging)
     smooth_k: int = 16              # G_sigma: neighbours used by the point-level Gaussian filter
     smooth_scale: float = 2.0       # G_sigma bandwidth in units of the mean nearest-neighbour spacing
     clip_model_path: str = "data/downloads/clip-vit-large-patch14-336"
@@ -86,6 +87,11 @@ class FrozenCLIPBackbone(nn.Module):
         x = vm.pre_layrnorm(vm.embeddings(x))
         layers = vm.encoder.layers
         start = len(layers) - self.cfg.vv_layers if self.cfg.local_mode == "vv" else len(layers)
+        if self.cfg.local_mode not in ("vv", "plain", "raw"):
+            raise ValueError(self.cfg.local_mode)
+        proj = self.model.visual_projection
+        wanted = sorted({int(l) for l in self.cfg.feature_layers})
+        picked = {}
         x_vv = None
         for i, layer in enumerate(layers):
             if i >= start:
@@ -97,16 +103,15 @@ class FrozenCLIPBackbone(nn.Module):
                 vv = attn.out_proj(torch.matmul(w, v).transpose(1, 2).reshape(bsz, tlen, dim))
                 x_vv = (x if x_vv is None else x_vv) + vv  # V-V path: no FFN
             x = layer(x, None, None)[0]                    # original path, unchanged
-        proj = self.model.visual_projection
+            if i + 1 in wanted:
+                src = x_vv if (self.cfg.local_mode == "vv" and x_vv is not None) else x
+                tok = proj(src[:, 1:]) if self.cfg.local_mode == "raw" else proj(vm.post_layernorm(src[:, 1:]))
+                picked[i + 1] = tok
         global_feat = proj(vm.post_layernorm(x[:, 0]))
-        if self.cfg.local_mode == "vv":
-            tokens = proj(vm.post_layernorm(x_vv[:, 1:]))
-        elif self.cfg.local_mode == "plain":
-            tokens = proj(vm.post_layernorm(x[:, 1:]))
-        elif self.cfg.local_mode == "raw":
-            tokens = proj(x[:, 1:])
+        if len(wanted) == 1:
+            tokens = picked[wanted[0]]
         else:
-            raise ValueError(self.cfg.local_mode)
+            tokens = torch.stack([F.normalize(picked[l], dim=-1) for l in wanted]).mean(0)
         side = int(round(tokens.shape[1] ** 0.5))
         local = tokens.reshape(images.shape[0], side, side, -1).permute(0, 3, 1, 2)
         return F.normalize(global_feat, dim=-1), F.normalize(local, dim=1)

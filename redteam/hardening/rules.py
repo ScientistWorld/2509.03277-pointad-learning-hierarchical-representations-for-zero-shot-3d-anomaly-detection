@@ -32,13 +32,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from data.dataset import load_test_inputs  # noqa: E402
 
 
-def load_clouds(root: Path) -> list[tuple[str, str, np.ndarray]]:
+def load_clouds(root: Path, with_test: bool = True) -> list[tuple[str, str, np.ndarray]]:
     manifest = json.loads((root / "manifest.json").read_text())
     out = []
     for s in manifest["samples"]:
         if s["split"] == "val":
             out.append((s["id"], s["category"], np.load(root / s["file"])["points"].astype(np.float64)))
-    samples, pts = load_test_inputs()
+    samples, pts = load_test_inputs() if with_test else ([], {})
     for s in samples:
         out.append((s["id"], "test:" + s["category"], pts[s["id"]].astype(np.float64)))
     return out
@@ -159,10 +159,11 @@ def main() -> None:
     ap.add_argument("--data", default="data/procedural_3dad")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--only", nargs="*", default=None)
+    ap.add_argument("--no-test", action="store_true", help="score the val clouds only")
     args = ap.parse_args()
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    clouds = load_clouds(Path(args.data))
+    clouds = load_clouds(Path(args.data), with_test=not args.no_test)
     names = args.only or list(RULES) + ["brute_memory_bank"]
     for name in names:
         if name == "brute_memory_bank":

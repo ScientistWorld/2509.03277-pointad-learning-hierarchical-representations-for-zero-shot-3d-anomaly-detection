@@ -32,7 +32,12 @@ from typing import Callable
 
 import numpy as np
 
-POINTS_PER_CLOUD = 4096
+from data.profile import PROFILE
+
+POINTS_PER_CLOUD = int(PROFILE.get("points", 4096))
+DEFECT_SIZE = float(PROFILE.get("defect_size_scale", 1.0))
+DEFECT_AMP = float(PROFILE.get("defect_amp_scale", 1.0))
+JITTER = float(PROFILE.get("jitter", 0.003))
 QUANT_LO, QUANT_HI = -1.05, 1.05
 
 
@@ -321,35 +326,35 @@ def inject_defect(points: np.ndarray, normals: np.ndarray, rng: np.random.Genera
     near_plane = np.abs(h) < 0.35
     mask = np.zeros(n, dtype=bool)
     if kind in ("dent", "bump"):
-        s1 = rng.uniform(0.07, 0.15)
+        s1 = rng.uniform(0.07, 0.15) * DEFECT_SIZE
         s2 = s1 * rng.uniform(0.55, 1.0)
-        amp = rng.uniform(0.035, 0.085) * (-1.0 if kind == "dent" else 1.0)
+        amp = rng.uniform(0.035, 0.085) * DEFECT_AMP * (-1.0 if kind == "dent" else 1.0)
         w = np.exp(-(a1 ** 2) / (2 * s1 ** 2) - (a2 ** 2) / (2 * s2 ** 2))
         w *= 1.0 + 0.35 * _smooth_noise(np.stack([a1, a2], 1), s1 * 0.6, rng)
         w *= same_side & near_plane
         p += (amp * w)[:, None] * nc[None, :]
         mask = w >= 0.25
     elif kind == "crack":
-        length = rng.uniform(0.25, 0.55)
+        length = rng.uniform(0.25, 0.55) * DEFECT_SIZE
         bend = rng.uniform(-3.0, 3.0)
         s = np.linspace(-0.5, 0.5, 64) * length
         curve = np.stack([s, bend * s ** 2 + 0.02 * np.sin(s * rng.uniform(20, 40))], 1)
-        width = rng.uniform(0.022, 0.035)
-        depth = rng.uniform(0.03, 0.06)
+        width = rng.uniform(0.022, 0.035) * DEFECT_SIZE
+        depth = rng.uniform(0.03, 0.06) * DEFECT_AMP
         d = np.min(np.linalg.norm(np.stack([a1, a2], 1)[:, None, :] - curve[None, :, :], axis=2), axis=1)
         w = np.exp(-(d ** 2) / (2 * width ** 2)) * (same_side & near_plane)
         p -= (depth * w)[:, None] * nc[None, :]
         mask = w >= 0.25
     elif kind == "cut":
-        radius = rng.uniform(0.11, 0.2)
-        depth = rng.uniform(0.03, 0.07)
+        radius = rng.uniform(0.11, 0.2) * DEFECT_SIZE
+        depth = rng.uniform(0.03, 0.07) * DEFECT_AMP
         sel = (np.hypot(a1, a2) < radius) & (h > -depth) & same_side & near_plane
         move = (h + depth) * sel
         p -= move[:, None] * nc[None, :]
         mask = move > 0.006
     else:  # scuff: rough patch of small-scale relief
-        radius = rng.uniform(0.1, 0.18)
-        amp = rng.uniform(0.014, 0.024)
+        radius = rng.uniform(0.1, 0.18) * DEFECT_SIZE
+        amp = rng.uniform(0.014, 0.024) * DEFECT_AMP
         r2 = (a1 ** 2 + a2 ** 2) / radius ** 2
         env = np.exp(-r2 ** 2) * (same_side & near_plane)
         rough = _smooth_noise(np.stack([a1, a2], 1), rng.uniform(0.02, 0.03), rng, terms=12) * math.sqrt(12 / 2)
@@ -360,7 +365,7 @@ def inject_defect(points: np.ndarray, normals: np.ndarray, rng: np.random.Genera
 
 def finalize_cloud(points: np.ndarray, labels: np.ndarray, rng: np.random.Generator):
     """Shared post-processing: jitter, random pose, centring, scaling, quantisation, shuffle."""
-    p = points + 0.003 * rng.normal(size=points.shape)
+    p = points + JITTER * rng.normal(size=points.shape)
     p = p @ random_rotation(rng).T
     p = p - p.mean(axis=0, keepdims=True)
     p = p / (np.linalg.norm(p, axis=1).max() + 1e-9)

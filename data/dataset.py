@@ -26,7 +26,7 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset
 
-from data.render import RenderConfig, labels_to_masks, render_views
+from data.render import RenderConfig, default_render_config, labels_to_masks, render_views
 
 DEFAULT_ROOT = Path("data/procedural_3dad")
 TEST_INPUTS = Path("data/test_inputs")
@@ -58,7 +58,7 @@ class PointADDataset(Dataset):
     ):
         self.root = Path(root)
         self.split = split
-        self.cfg = render_cfg or RenderConfig()
+        self.cfg = render_cfg or default_render_config()
         self.cache_dir = self.root / "render_cache" / self.cfg.key() if cache else None
         self._test_points: dict[str, np.ndarray] = {}
         if split == "test":

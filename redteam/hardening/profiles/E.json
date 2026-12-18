@@ -1,0 +1,2 @@
+{"name": "E", "points": 4096, "defect_size_scale": 1.6, "defect_amp_scale": 2.0, "jitter": 0.003,
+ "render": {"splat_scale": 1.7, "normal_k": 16, "depth_tol": 0.04, "shading": "phong"}}
