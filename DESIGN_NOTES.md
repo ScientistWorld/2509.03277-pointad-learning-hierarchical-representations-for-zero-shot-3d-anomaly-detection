@@ -1,3 +1,5 @@
+> Historical record from earlier iterations (pre-hardening gym: 224 px, GFLOPs metric, sphere/cube data). Superseded by HARDENING.md for the current gym.
+
 # Train/Test Evaluation Design Notes
 
 ## Checked

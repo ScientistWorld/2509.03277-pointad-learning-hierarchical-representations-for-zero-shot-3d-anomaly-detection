@@ -1,13 +1,21 @@
 # Targets
 
-Optimize `procedural_one_vs_rest_zs_3d`.
+One experiment, `procedural_one_vs_rest_zs_3d` (weight 1.0): zero-shot 3D anomaly
+detection on object categories never seen in training. Every metric is computed
+per hidden-test category and averaged over the categories; all are percentages,
+higher is better.
 
-Primary target:
+| metric | coefficient | what it measures |
+|---|---|---|
+| `p_auroc` (primary) | 1.0 | point-level localization AUROC |
+| `aupro` | 1.0 | per-region overlap up to 30% point FPR (random about 15, perfect 100) |
+| `i_auroc` | 1.0 | object-level detection AUROC |
+| `ap` | 0.5 | object-level average precision (about 80% of objects are anomalous, so its floor is about 80) |
 
-- Improve `i_auroc` for object-level anomaly detection on unseen object categories. This is the machine-readable primary metric because it remains numerically comparable between the paper's MVTec3D-AD reference and the reduced procedural substitute.
+Improve localization (`p_auroc`, `aupro`) and detection (`i_auroc`, `ap`)
+together: the rank sums all four, so a method cannot buy localization by giving
+up detection or the other way round. The hidden-test reference (PointAD+,
+seed 11) is 81.83 / 58.64 / 81.38 / 93.45; the visible slice
+(`scripts/evaluate_train.sh`, validation categories) is 79.62 / 56.77 / 78.42 / 94.37.
 
-Secondary targets:
-
-- Improve `p_auroc`, `aupro`, and `ap` for point-level localization, regional localization, and image-level precision.
-- Improve `category_p_auroc` and `category_i_pairwise` so gains hold across both held-out procedural categories rather than only one unseen object type.
-- Keep `gflops` low. This is the constraint metric: future improvements should not gain accuracy only by using more rendered views, higher-resolution inputs, or a much larger frozen encoder without reporting the added computation.
+Every target above is in `scoring/scores_test.json` / `scores_train.json`.

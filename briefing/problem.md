@@ -1,10 +1,16 @@
 # Problem Definition
 
-The task is zero-shot 3D anomaly detection. A method receives labeled auxiliary 3D point clouds from some object categories and must detect anomalous objects and localize anomalous points in unseen object categories.
+Zero-shot 3D anomaly detection. A method gets labeled point clouds of a few auxiliary object categories (every point labeled normal or anomalous) and must, for point clouds of object categories it has never seen:
 
-Inputs are point coordinates plus point-wise training labels on auxiliary categories. At test time the evaluator provides only point clouds from held-out categories and the method must output:
+- give each point cloud an object-level anomaly score;
+- give every point of the cloud a point-level anomaly score.
 
-- an image/object-level anomaly score for each point cloud;
-- a point-level anomaly score for every point.
+Inputs are bare point coordinates (no colour or normals). All clouds are centred and scaled to unit maximum radius, randomly posed, slightly jittered and quantised, so pose, scale and noise carry no label information.
 
-This workspace uses a procedural 3D anomaly dataset as a scaled substitute for the paper's full MVTec3D-AD/Eyecandies/Real3D-AD assets. The substitute keeps the problem structure: train categories are disjoint from test categories, objects have both normal and locally deformed anomalous instances, and every evaluated sample includes point-wise labels for localization scoring.
+The data is a procedural substitute for MVTec3D-AD (which is not obtainable here). Each category is a parametric object family (for example a vase, a box, a bottle, a tire, a potato) whose instances differ in shape, design details and pose. About 80% of the instances carry one or two local surface defects of random type, size and depth; the rest are defect-free. The defect-free variability of each family (ribs, threads, treads, natural dimples, ...) is what makes the problem non-trivial: a method has to tell defects from normal structure on objects it has not seen.
+
+Splits:
+
+- `train`: 2 auxiliary categories x 60 clouds, point labels available;
+- `val`: 3 held-out categories x 32 clouds, labels available for model selection only;
+- hidden test: 4 further categories x 60 clouds, unlabeled clouds in `data/test_inputs/`.

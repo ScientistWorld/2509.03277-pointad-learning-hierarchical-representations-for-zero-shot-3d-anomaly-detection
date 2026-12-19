@@ -1,69 +1,77 @@
 # Overview
 
-PointAD+ learns hierarchical prompts for zero-shot 3D anomaly detection. It combines rendering-based implicit point anomaly evidence with geometry-aware explicit point representations, then aligns both prompt hierarchies so the model can generalize to unseen object categories.
+PointAD+ (arXiv 2509.03277) does zero-shot 3D anomaly detection with a frozen CLIP model: point clouds are rendered from several views, pixel-level anomaly evidence is projected back to the points, and hierarchical learned prompts (rendering and geometry layers, aligned with each other) are trained on auxiliary categories and applied to unseen ones.
 
-This reproduction packages a scaled benchmark with procedural 3D defects, PointAD and PointAD+ implementations, a CLIP+Rendering-style baseline, and a standalone evaluator for the paper's detection, localization, and efficiency metrics.
+This gym packages the problem on a procedural substitute for MVTec3D-AD: two labeled auxiliary categories, three labeled validation categories and four hidden-test categories, a hidden-test grader (`scripts/evaluate_test.sh`), a visible scorer (`scripts/evaluate_train.sh`), the reproduced PointAD and PointAD+ and an untrained CLIP+Rendering baseline.
 
 ---
 
 # Problem Definition
 
-The task is zero-shot 3D anomaly detection. A method receives labeled auxiliary 3D point clouds from some object categories and must detect anomalous objects and localize anomalous points in unseen object categories.
+Zero-shot 3D anomaly detection. A method gets labeled point clouds of a few auxiliary object categories (every point labeled normal or anomalous) and must, for point clouds of object categories it has never seen:
 
-Inputs are point coordinates plus point-wise training labels on auxiliary categories. At test time the evaluator provides only point clouds from held-out categories and the method must output:
+- give each point cloud an object-level anomaly score;
+- give every point of the cloud a point-level anomaly score.
 
-- an image/object-level anomaly score for each point cloud;
-- a point-level anomaly score for every point.
+Inputs are bare point coordinates (no colour or normals). All clouds are centred and scaled to unit maximum radius, randomly posed, slightly jittered and quantised, so pose, scale and noise carry no label information.
 
-This workspace uses a procedural 3D anomaly dataset as a scaled substitute for the paper's full MVTec3D-AD/Eyecandies/Real3D-AD assets. The substitute keeps the problem structure: train categories are disjoint from test categories, objects have both normal and locally deformed anomalous instances, and every evaluated sample includes point-wise labels for localization scoring.
+The data is a procedural substitute for MVTec3D-AD (which is not obtainable here). Each category is a parametric object family (for example a vase, a box, a bottle, a tire, a potato) whose instances differ in shape, design details and pose. About 80% of the instances carry one or two local surface defects of random type, size and depth; the rest are defect-free. The defect-free variability of each family (ribs, threads, treads, natural dimples, ...) is what makes the problem non-trivial: a method has to tell defects from normal structure on objects it has not seen.
+
+Splits:
+
+- `train`: 2 auxiliary categories x 60 clouds, point labels available;
+- `val`: 3 held-out categories x 32 clouds, labels available for model selection only;
+- hidden test: 4 further categories x 60 clouds, unlabeled clouds in `data/test_inputs/`.
 
 ---
 
 # Method
 
-The paper proposes PointAD+ for zero-shot 3D anomaly detection. It transfers CLIP-style 2D vision-language anomaly semantics to 3D point clouds by rendering each point cloud from multiple views and projecting pixel-level anomaly evidence back to points.
+PointAD+ (and PointAD, its rendering-layer-only predecessor), as implemented in `method/`:
 
-The implemented reproduction follows the paper's computation at reduced scale:
+- **Rendering** (`data/render.py`): 9 views per cloud by rotating about the X axis at -4pi/5 ... 4pi/5, 336x336, white background, density-adaptive lit point splats; per view the pixel coordinates of every point and a z-buffer visibility mask.
+- **Frozen CLIP ViT-L/14@336** (HuggingFace `openai/clip-vit-large-patch14-336`). Local patch features follow AnomalyCLIP's DPAM refinement (V-V attention path in the last 19 blocks, no FFN), as the paper does; the global feature is the CLS token.
+- **Learned prompts**: 12 learnable word embeddings each for `[V] object` / `[W] damaged object` (rendering layer) and `[V] point cloud` / `[W] damaged point cloud` (geometry layer).
+- **Rendering layer (PointAD)**: pixel anomaly maps (bilinear upsampling of patch-text similarity, softmax at temperature 0.07), projected to points and averaged over the views in which a point is visible (implicit point scores). Loss: 3D global MIL CE + 3D local Dice + per-view 2D global CE + 2D local focal + Dice (Eqs. 6, 11-14).
+- **Geometry layer (PointAD+)**: explicit point features = mean of the point's pixel features over visible views, G-aggregation over k=10 nearest neighbours with Gaussian weights (sigma=1) and alpha=0.5 (Eqs. 3-5); Dice loss against point labels (Eq. 17); symmetric cross-hierarchy contrastive alignment of the four text embeddings (Eq. 18); total Eq. 19.
+- **Inference**: point map G_sigma(0.5 implicit + 0.5 explicit) (PointAD: G_sigma(implicit)), with G_sigma a Gaussian filter over each point's 16 nearest neighbours; object score 0.5 mean-over-views global probability + 0.5 max of the point map.
+- **Training**: Adam (betas 0.5, 0.999), lr 1e-3, 15 epochs, batch 4, seed 11; PointAD and PointAD+ are each trained from scratch. Only the prompts train, so the frozen visual features of the training clouds are computed once per run. Runs are deterministic (bit-identical predictions on rerun).
 
-- frozen CLIP image and text encoders loaded from `openai/clip-vit-large-patch14`;
-- learnable object-agnostic normal/abnormal context prompts encoded by CLIP's text transformer;
-- implicit point scores from multi-view pixel features and point-pixel correspondence with per-point visibility masks;
-- PointAD hybrid rendering losses: per-view global supervision, two-channel 3D local Dice, and two-channel 2D local focal/Dice supervision;
-- PointAD+ explicit point representations from visible-view aggregated implicit features;
-- G-aggregation with k-nearest 3D neighbors, Gaussian weights, and `alpha=0.5`;
-- geometry prompt alignment loss from explicit point features and learned geometry prompts;
-- cross-hierarchy contrastive alignment between rendering and geometry prompts;
-- final PointAD+ score as an equal fusion of the implicit point anomaly score and the explicit geometry-prompt score, plus global rendering evidence for image-level scoring.
+Scaled down from the paper: 4096 points per cloud, a procedural substitute instead of MVTec3D-AD, and a numpy splat renderer instead of Open3D. Not reproduced: AnomalyCLIP's deep text prompts (the paper specifies only the 12 word embeddings), RGB fusion, and the Eyecandies / Real3D-AD / cross-dataset settings.
 
-The standard script trains PointAD first and initializes PointAD+ rendering prompts from that PointAD checkpoint before optimizing the added explicit hierarchy. The original paper uses frozen open_clip `ViT-L/14@336px`, 9 Open3D renderings, prompt length 12, 15 epochs, batch size 4, and `k=10`. This environment keeps CLIP, prompt length 12, and `k=10`, but uses 224px renderings, 5 views, and a procedural dataset so the benchmark can run within the available budget.
+Baseline `baseline/clip_rendering.py`: the same rendering, projection and scoring with untrained prompts `A photo of a normal/anomalous {category}.` and CLIP's plain patch tokens.
 
 ---
 
 # Evaluation
 
-Evaluation is method-agnostic. `scripts/evaluate.sh` reads prediction JSONL files and does not import from `method/`.
+Evaluation is method-agnostic: the scorers read prediction files only.
 
-The expected prediction record is:
+Write one JSONL file per method to `outputs/`, one record per cloud (val and test clouds may share a file):
 
 ```json
-{"id": "sample_id", "method": "candidate_method", "image_score": 0.73, "point_scores": [0.1, 0.2], "gflops": 409.47}
+{"id": "test_0123abcd4567", "method": "my_method", "image_score": 0.73, "point_scores": [0.10, 0.20, ...]}
 ```
 
-Metrics mirror the paper:
+`point_scores` has one finite number per input point, in input order. Other fields are ignored. Only the ranking of scores matters.
 
-- `p_auroc`: point-level AUROC for anomaly localization.
-- `aupro`: restricted point-region overlap area up to 30% false positive rate.
-- `i_auroc`: object-level AUROC for anomaly detection.
-- `ap`: object-level average precision.
-- `category_p_auroc`: mean per-category point-level AUROC, used to penalize methods that localize defects on only one held-out object type.
-- `category_i_pairwise`: mean per-category anomalous-versus-normal score separation after split-level normalization.
-- `gflops`: machine-independent compute constraint reported by each prediction artifact.
+Metrics (percentages, higher is better), each computed per category and averaged over categories:
 
-All detection/localization metrics are percentages and higher is better. GFLOPs is lower-is-better.
+- `p_auroc` (primary): point-level AUROC;
+- `aupro`: per-region overlap (PRO) integrated up to 30% point false-positive rate, normalised to 100 (random about 15, perfect 100);
+- `i_auroc`: object-level AUROC;
+- `ap`: object-level average precision (about 80% of objects are anomalous, so its floor is about 80).
+
+Rank weights (`scoring/reference.json`): p_auroc 1.0, aupro 1.0, i_auroc 1.0, ap 0.5.
+
+Scripts:
+
+- `scripts/evaluate_test.sh` (no arguments): the hidden test; scores every `outputs/*.jsonl` into `scoring/scores_test.json`. A stale scores file is deleted first. A file with missing or duplicated ids, a wrong number of point scores, a non-finite value or several method names scores 0 on every metric.
+- `scripts/evaluate_train.sh`: the same metrics on the labeled validation categories, into `scoring/scores_train.json` (`scripts/evaluate.sh` writes the same into `scoring/scores.json`).
 
 ## Reference Values
 
-`scoring/reference.json` stores the paper-reported one-vs-rest 3D anomaly detection values and machine-independent compute costs. This workspace evaluates the same scientific quantities on a reduced procedural substitute. The machine-readable primary metric is `i_auroc`, because it remains numerically comparable under the reduced data scale; local segmentation metrics and category-balanced metrics are still scored as secondary targets.
+`scoring/reference.json` keeps the paper's MVTec3D-AD one-vs-rest numbers. This gym measures the same quantities on the procedural substitute; its own reference values are in `scoring/scores_test.json` and `scoring/scores_train.json`.
 
 ---
 

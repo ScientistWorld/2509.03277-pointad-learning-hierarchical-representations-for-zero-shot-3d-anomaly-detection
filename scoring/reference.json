@@ -1,44 +1,29 @@
 {
   "experiments": {
     "procedural_one_vs_rest_zs_3d": {
-      "description": "One-vs-rest zero-shot 3D anomaly detection. Reference values are the paper's MVTec3D-AD Table 1 scores, with Table 5 GFLOPs as the machine-independent compute constraint; this workspace evaluates a reduced procedural substitute with the same metric contract plus category-balanced anti-shortcut metrics.",
+      "description": "One-vs-rest zero-shot 3D anomaly detection: labeled auxiliary object categories for training, unseen categories for testing. Point-level localization (p_auroc, aupro) and object-level detection (i_auroc, ap), each computed per test category and averaged over categories. 'results' are the paper's MVTec3D-AD one-vs-rest numbers (Table 1), unchanged; this gym evaluates the same quantities on a procedural substitute (see HARDENING.md for the reproduced values).",
       "weight": 1.0,
-      "primary_metric": "i_auroc",
+      "primary_metric": "p_auroc",
       "metrics": {
         "p_auroc": {
           "higher_is_better": true,
-          "coefficient": 0.8,
-          "description": "Point-level anomaly localization AUROC across the evaluated slice."
+          "coefficient": 1.0,
+          "description": "Point-level anomaly localization AUROC (per category, averaged over categories)."
         },
         "aupro": {
           "higher_is_better": true,
-          "coefficient": 0.7,
-          "description": "Region-overlap localization quality up to 30% false positive rate."
+          "coefficient": 1.0,
+          "description": "Per-region overlap (PRO) integrated up to 30% point false-positive rate, normalised to 100 (random about 15, perfect 100); per category, averaged."
         },
         "i_auroc": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Object-level anomaly detection AUROC, the headline detection metric."
+          "description": "Object-level anomaly detection AUROC (per category, averaged)."
         },
         "ap": {
           "higher_is_better": true,
-          "coefficient": 0.3,
-          "description": "Object-level average precision for anomaly detection under class imbalance."
-        },
-        "category_p_auroc": {
-          "higher_is_better": true,
-          "coefficient": 0.35,
-          "description": "Mean per-category point-level AUROC to penalize localization that works on only one unseen object type."
-        },
-        "category_i_pairwise": {
-          "higher_is_better": true,
-          "coefficient": 0.45,
-          "description": "Mean per-category sigmoid pairwise separation between anomalous and normal image scores after split-level z-normalization; rewards cross-category detection without saturating on tiny rank-perfect slices."
-        },
-        "gflops": {
-          "higher_is_better": false,
-          "coefficient": -0.2,
-          "description": "Machine-independent compute cost reported by the prediction artifact."
+          "coefficient": 0.5,
+          "description": "Object-level average precision (per category, averaged). Half weight: with about 80% anomalous objects its floor is about 80 and its spread across methods is small."
         }
       },
       "results": {
@@ -46,26 +31,29 @@
           "type": "baseline",
           "aupro": 54.4,
           "i_auroc": 61.2,
-          "ap": 85.8,
-          "gflops": 1057.36
+          "ap": 85.8
         },
         "pointad": {
           "type": "baseline",
           "p_auroc": 95.5,
           "aupro": 84.4,
           "i_auroc": 82.0,
-          "ap": 94.2,
-          "gflops": 1656.34
+          "ap": 94.2
         },
         "pointad_plus": {
           "type": "proposed",
           "p_auroc": 96.9,
           "aupro": 88.7,
           "i_auroc": 82.5,
-          "ap": 94.8,
-          "gflops": 1658.34
+          "ap": 94.8
         }
-      }
+      },
+      "_paper_gflops_table5": {
+        "clip_rendering": 1057.36,
+        "pointad": 1656.34,
+        "pointad_plus": 1658.34
+      },
+      "_note": "The paper's GFLOPs (Table 5) are kept here unchanged but are not a scored metric: the gym cannot measure compute from prediction files, and the self-reported field was a shortcut. Reproduced gym-scale values (hidden test, PointAD+ seed 11): p_auroc 81.83, aupro 58.64, i_auroc 81.38, ap 93.45."
     }
   }
 }

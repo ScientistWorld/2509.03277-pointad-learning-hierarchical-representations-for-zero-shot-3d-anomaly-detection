@@ -4,6 +4,19 @@
 
 ## Progress Log
 
+### [2026-12-19] - core_claim (Iteration 11, hardening)
+- Rebuilt the gym so that the hidden test rewards better methods. Details in HARDENING.md.
+  - Answers live only in eval/test/.
+  - Self-contained scorers: per-category metrics, worst value for invalid files, standard AUPRO.
+  - New procedural data: random poses, 80% anomalous like MVTec3D-AD, hole-free renders, larger defects.
+  - Paper-faithful PointAD+: DPAM local features, 336 px, 9 views, bilinear point projection, deterministic training.
+- Hidden test (job 32d29e2d-ecf):
+  - PointAD+ 81.83 / 58.64 / 81.38 / 93.45 (p_auroc / aupro / i_auroc / ap).
+  - PointAD 79.07 / 54.23 / 80.43 / 93.37.
+  - CLIP+Rendering 36.20 / 7.90 / 49.48 / 82.25.
+- PointAD+ > PointAD paired over 3 seeds: p +1.64, aupro +3.14. This is above seed noise but only marginally significant.
+- All hand-written rules and the memory bank rank clearly below the reference on the hidden test. On the val slice, one rule outranks the reference.
+
 ### [2026-06-06 06:43] - method_runs
 - Audited the CLIP-backed implementation against the PointAD+ paper.
 - Removed the handcrafted geometry saliency path from the explicit branch and restored prompt-based scoring.

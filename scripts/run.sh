@@ -1,21 +1,19 @@
 #!/bin/bash
-# Hardening job B:
-#  1. calibration sweep of the substitute-data profile on the visible (val)
-#     categories (redteam/hardening/sweep.sh -> data/profile.json);
-#  2. if a profile passes (PointAD+ beats the CLIP baseline, the hand-written
-#     rules and the memory bank on val), the final protocol
-#     (redteam/hardening/final.sh): hidden test from final code, reference
-#     seeds, weaker/better variants, rules, shortcuts through the grader, and
-#     at the end the end-to-end reference reproduction (scripts/reproduce.sh).
+# Hardening protocol on the committed data profile (data/profile.json), ending
+# with the end-to-end reference reproduction (scripts/reproduce.sh):
+#   hidden test + visible splits from final code, CLIP baseline, PointAD and
+#   PointAD+ for seeds 11/22/33, weaker and better variants, hand-written rules
+#   and the memory bank, shortcut attempts through scripts/evaluate_test.sh,
+#   then scripts/reproduce.sh (outputs/ and scoring/scores*.json from the
+#   reference runs alone). Results: redteam/hardening/final/.
+# SWEEP=1 first re-runs the profile calibration sweep (redteam/hardening/sweep.sh),
+# which rewrites data/profile.json with the selected profile.
+# For the reference alone: bash scripts/reproduce.sh
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONUNBUFFERED=1 CUBLAS_WORKSPACE_CONFIG=:4096:8
 nvidia-smi -L || true
-nproc || true
-bash redteam/hardening/sweep.sh
-CHOSEN=$(cat tmp/sweep/chosen.txt 2>/dev/null || echo NONE)
-if [ "$CHOSEN" = "NONE" ]; then
-  echo "no profile passed the val check; stopping before the final protocol"
-  exit 0
+if [ "${SWEEP:-0}" = "1" ]; then
+  PROFILES=${PROFILES:-"B80 E80 G80"} bash redteam/hardening/sweep.sh
 fi
 bash redteam/hardening/final.sh

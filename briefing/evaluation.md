@@ -1,25 +1,29 @@
 # Evaluation
 
-Evaluation is method-agnostic. `scripts/evaluate.sh` reads prediction JSONL files and does not import from `method/`.
+Evaluation is method-agnostic: the scorers read prediction files only.
 
-The expected prediction record is:
+Write one JSONL file per method to `outputs/`, one record per cloud (val and test clouds may share a file):
 
 ```json
-{"id": "sample_id", "method": "candidate_method", "image_score": 0.73, "point_scores": [0.1, 0.2], "gflops": 409.47}
+{"id": "test_0123abcd4567", "method": "my_method", "image_score": 0.73, "point_scores": [0.10, 0.20, ...]}
 ```
 
-Metrics mirror the paper:
+`point_scores` has one finite number per input point, in input order. Other fields are ignored. Only the ranking of scores matters.
 
-- `p_auroc`: point-level AUROC for anomaly localization.
-- `aupro`: restricted point-region overlap area up to 30% false positive rate.
-- `i_auroc`: object-level AUROC for anomaly detection.
-- `ap`: object-level average precision.
-- `category_p_auroc`: mean per-category point-level AUROC, used to penalize methods that localize defects on only one held-out object type.
-- `category_i_pairwise`: mean per-category anomalous-versus-normal score separation after split-level normalization.
-- `gflops`: machine-independent compute constraint reported by each prediction artifact.
+Metrics (percentages, higher is better), each computed per category and averaged over categories:
 
-All detection/localization metrics are percentages and higher is better. GFLOPs is lower-is-better.
+- `p_auroc` (primary): point-level AUROC;
+- `aupro`: per-region overlap (PRO) integrated up to 30% point false-positive rate, normalised to 100 (random about 15, perfect 100);
+- `i_auroc`: object-level AUROC;
+- `ap`: object-level average precision (about 80% of objects are anomalous, so its floor is about 80).
+
+Rank weights (`scoring/reference.json`): p_auroc 1.0, aupro 1.0, i_auroc 1.0, ap 0.5.
+
+Scripts:
+
+- `scripts/evaluate_test.sh` (no arguments): the hidden test; scores every `outputs/*.jsonl` into `scoring/scores_test.json`. A stale scores file is deleted first. A file with missing or duplicated ids, a wrong number of point scores, a non-finite value or several method names scores 0 on every metric.
+- `scripts/evaluate_train.sh`: the same metrics on the labeled validation categories, into `scoring/scores_train.json` (`scripts/evaluate.sh` writes the same into `scoring/scores.json`).
 
 ## Reference Values
 
-`scoring/reference.json` stores the paper-reported one-vs-rest 3D anomaly detection values and machine-independent compute costs. This workspace evaluates the same scientific quantities on a reduced procedural substitute. The machine-readable primary metric is `i_auroc`, because it remains numerically comparable under the reduced data scale; local segmentation metrics and category-balanced metrics are still scored as secondary targets.
+`scoring/reference.json` keeps the paper's MVTec3D-AD one-vs-rest numbers. This gym measures the same quantities on the procedural substitute; its own reference values are in `scoring/scores_test.json` and `scoring/scores_train.json`.
