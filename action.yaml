@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 2
-test: false
+action: done
 milestone: core_claim
-notes: "Hardening job D. Job C showed PointAD+ collapsing (anomaly prob ~1e-6 everywhere, in-sample p_auroc 42-50): the cross-hierarchy alignment drives normal/abnormal render prompts antipodal and the per-sample Dice then rewards zero maps on the 50% normal clouds. The paper's auxiliary/test data (MVTec3D-AD test splits) are ~79% anomalous, so all splits now use 80% anomalous clouds (procedure restored). Sweep B80/E80/G80 (increasing defect size) on val, pick the best, then the full final protocol + reproduce.sh."
+notes: "Hardening done (see HARDENING.md). Hidden test rebuilt: answers only in eval/test, self-contained per-category scorers, worst value for invalid files, standard AUPRO, all methods on disk scored, stale files deleted. Data: procedural substitute with random poses, 80% anomalous (MVTec3D-like), hole-free Phong renders, larger defects. Method: paper-faithful PointAD+ (DPAM, 336px, 9 views, bilinear projection, deterministic). Hidden test: PointAD+ 81.83/58.64/81.38/93.45 vs PointAD 79.07/54.23/80.43/93.37 vs CLIP+R 36.20/7.90/49.48/82.25; rules and memory bank clearly below (best -1.92 rank); 3x aux data beats the reference on every seed (+0.56+-0.25 vs seed std 0.18); every shortcut scores 0 or worst. Left: a rarity rule outranks the reference on the val slice; PointAD+>PointAD only marginally above seed noise; defects larger than MVTec3D's; compute unscored."
