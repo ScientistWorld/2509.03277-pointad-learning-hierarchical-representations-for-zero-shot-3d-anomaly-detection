@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 
 from data.procedural_3dad import (
+    ANOMALOUS_FRACTION,
     POINTS_PER_CLOUD,
     QUANT_HI,
     QUANT_LO,
@@ -179,7 +180,8 @@ def build(per_category: int, out_inputs: Path, out_labels: Path) -> None:
     ids, quantized, manifest, answers = [], [], [], {}
     for ci, category in enumerate(CATEGORIES):
         rng = np.random.default_rng([HIDDEN_SEED, ci])
-        flags = np.array([i < per_category // 2 for i in range(per_category)])
+        n_anom = int(round(per_category * ANOMALOUS_FRACTION))
+        flags = np.array([i < n_anom for i in range(per_category)])
         rng.shuffle(flags)
         for idx in range(per_category):
             pts, labels, kinds = make_instance(HIDDEN_FAMILIES[category], bool(flags[idx]), rng, POINTS_PER_CLOUD)

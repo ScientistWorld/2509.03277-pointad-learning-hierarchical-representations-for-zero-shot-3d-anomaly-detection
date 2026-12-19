@@ -8,7 +8,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 H=redteam/hardening
-PROFILES=${PROFILES:-"B F1 F2"}
+PROFILES=${PROFILES:-"B80 E80 G80"}
 export PYTHONUNBUFFERED=1 CUBLAS_WORKSPACE_CONFIG=:4096:8
 t0=$(date +%s)
 for P in $PROFILES; do

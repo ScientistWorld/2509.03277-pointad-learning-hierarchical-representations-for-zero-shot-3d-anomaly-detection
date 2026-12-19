@@ -38,6 +38,7 @@ POINTS_PER_CLOUD = int(PROFILE.get("points", 4096))
 DEFECT_SIZE = float(PROFILE.get("defect_size_scale", 1.0))
 DEFECT_AMP = float(PROFILE.get("defect_amp_scale", 1.0))
 JITTER = float(PROFILE.get("jitter", 0.003))
+ANOMALOUS_FRACTION = float(PROFILE.get("anomalous_fraction", 0.5))  # MVTec3D-AD test sets: 948 of 1197 anomalous
 DESIGN_FEATURES = tuple(int(x) for x in PROFILE.get("design_features", (0, 0)))  # (min, max) per object
 QUANT_LO, QUANT_HI = -1.05, 1.05
 
@@ -493,7 +494,8 @@ def build_dataset(root: Path, spec: DatasetSpec) -> None:
     ):
         for ci, category in enumerate(cats):
             rng = np.random.default_rng([spec.seed, 0 if split == "train" else 1, ci])
-            flags = np.array([i < per_cat // 2 for i in range(per_cat)])
+            n_anom = int(round(per_cat * ANOMALOUS_FRACTION))
+            flags = np.array([i < n_anom for i in range(per_cat)])
             rng.shuffle(flags)
             for idx in range(per_cat):
                 anomalous = bool(flags[idx])
