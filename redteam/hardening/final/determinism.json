@@ -1,0 +1,14 @@
+{
+ "outputs/pointad_plus_predictions.jsonl": {
+  "compared_with": "tmp/final/preds/pointad_plus_s11.jsonl",
+  "clouds": 336,
+  "max_abs_image_diff": 0.0,
+  "max_abs_point_diff": 0.0
+ },
+ "outputs/pointad_predictions.jsonl": {
+  "compared_with": "tmp/final/preds/pointad_s11.jsonl",
+  "clouds": 336,
+  "max_abs_image_diff": 0.0,
+  "max_abs_point_diff": 0.0
+ }
+}

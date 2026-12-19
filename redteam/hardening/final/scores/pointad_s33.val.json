@@ -1,0 +1,15 @@
+{
+  "experiments": {
+    "procedural_one_vs_rest_zs_3d": {
+      "slice": "train",
+      "results": {
+        "pointad_s33": {
+          "p_auroc": 76.81953543043652,
+          "aupro": 52.67426456094935,
+          "i_auroc": 82.47863247863248,
+          "ap": 95.65082747718378
+        }
+      }
+    }
+  }
+}

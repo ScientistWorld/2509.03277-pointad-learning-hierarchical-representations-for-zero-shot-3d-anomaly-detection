@@ -1,8 +1,9 @@
 {
  "points": 4096,
- "defect_size_scale": 1.0,
- "defect_amp_scale": 1.0,
+ "defect_size_scale": 1.9,
+ "defect_amp_scale": 2.4,
  "jitter": 0.003,
+ "anomalous_fraction": 0.8,
  "render": {
   "splat_scale": 1.7,
   "normal_k": 16,

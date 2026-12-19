@@ -1,0 +1,131 @@
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+wrote clip_rendering predictions for ['val', 'test'] to outputs/clip_rendering_predictions.jsonl
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+cached frozen features of 120 train clouds
+{"epoch": 1, "global_3d": 0.5878, "local_3d": 1.05221, "global_2d": 0.64315, "local_2d": 1.08146, "loss": 3.36462}
+{"epoch": 2, "global_3d": 0.54828, "local_3d": 1.00853, "global_2d": 0.62689, "local_2d": 1.03557, "loss": 3.21928}
+{"epoch": 3, "global_3d": 0.52384, "local_3d": 1.00664, "global_2d": 0.60447, "local_2d": 1.03253, "loss": 3.16748}
+{"epoch": 4, "global_3d": 0.49732, "local_3d": 1.00339, "global_2d": 0.57375, "local_2d": 1.03128, "loss": 3.10574}
+{"epoch": 5, "global_3d": 0.5087, "local_3d": 0.99939, "global_2d": 0.58912, "local_2d": 1.02908, "loss": 3.12629}
+{"epoch": 6, "global_3d": 0.5029, "local_3d": 0.99731, "global_2d": 0.5832, "local_2d": 1.0283, "loss": 3.11172}
+{"epoch": 7, "global_3d": 0.47503, "local_3d": 0.9975, "global_2d": 0.56597, "local_2d": 1.02607, "loss": 3.06457}
+{"epoch": 8, "global_3d": 0.50889, "local_3d": 0.99454, "global_2d": 0.5795, "local_2d": 1.0256, "loss": 3.10853}
+{"epoch": 9, "global_3d": 0.48807, "local_3d": 0.99156, "global_2d": 0.57443, "local_2d": 1.02401, "loss": 3.07807}
+{"epoch": 10, "global_3d": 0.49145, "local_3d": 0.99383, "global_2d": 0.58203, "local_2d": 1.0239, "loss": 3.09122}
+{"epoch": 11, "global_3d": 0.48821, "local_3d": 0.98954, "global_2d": 0.56605, "local_2d": 1.0224, "loss": 3.0662}
+{"epoch": 12, "global_3d": 0.48906, "local_3d": 0.98881, "global_2d": 0.5742, "local_2d": 1.02111, "loss": 3.07317}
+{"epoch": 13, "global_3d": 0.46854, "local_3d": 0.98694, "global_2d": 0.54841, "local_2d": 1.01966, "loss": 3.02356}
+{"epoch": 14, "global_3d": 0.48885, "local_3d": 0.98587, "global_2d": 0.58211, "local_2d": 1.01978, "loss": 3.0766}
+{"epoch": 15, "global_3d": 0.4855, "local_3d": 0.98577, "global_2d": 0.56519, "local_2d": 1.01889, "loss": 3.05536}
+saved pointad checkpoint to checkpoints/pointad.pt
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+wrote pointad predictions for splits ['val', 'test'] to outputs/pointad_predictions.jsonl
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+cached frozen features of 120 train clouds
+{"epoch": 1, "global_3d": 0.5983, "local_3d": 1.05967, "global_2d": 0.6544, "local_2d": 1.08648, "geo": 1.01174, "contrast": 1.29741, "loss": 5.708}
+{"epoch": 2, "global_3d": 0.55478, "local_3d": 1.01268, "global_2d": 0.63014, "local_2d": 1.03679, "geo": 0.99808, "contrast": 0.75548, "loss": 4.98794}
+{"epoch": 3, "global_3d": 0.52399, "local_3d": 1.00686, "global_2d": 0.60614, "local_2d": 1.03421, "geo": 0.99514, "contrast": 0.69618, "loss": 4.86253}
+{"epoch": 4, "global_3d": 0.50094, "local_3d": 1.00354, "global_2d": 0.57541, "local_2d": 1.03304, "geo": 0.99298, "contrast": 0.66297, "loss": 4.76888}
+{"epoch": 5, "global_3d": 0.51694, "local_3d": 0.99979, "global_2d": 0.59764, "local_2d": 1.03144, "geo": 0.99112, "contrast": 0.63902, "loss": 4.77595}
+{"epoch": 6, "global_3d": 0.521, "local_3d": 0.99783, "global_2d": 0.59897, "local_2d": 1.03156, "geo": 0.98957, "contrast": 0.62167, "loss": 4.7606}
+{"epoch": 7, "global_3d": 0.48529, "local_3d": 0.99737, "global_2d": 0.57351, "local_2d": 1.0293, "geo": 0.98633, "contrast": 0.61551, "loss": 4.68733}
+{"epoch": 8, "global_3d": 0.51821, "local_3d": 0.9933, "global_2d": 0.58996, "local_2d": 1.0289, "geo": 0.98367, "contrast": 0.6044, "loss": 4.71844}
+{"epoch": 9, "global_3d": 0.49853, "local_3d": 0.99077, "global_2d": 0.58905, "local_2d": 1.0264, "geo": 0.97827, "contrast": 0.60356, "loss": 4.68657}
+{"epoch": 10, "global_3d": 0.51351, "local_3d": 0.99083, "global_2d": 0.6035, "local_2d": 1.02605, "geo": 0.97469, "contrast": 0.59982, "loss": 4.70841}
+{"epoch": 11, "global_3d": 0.50116, "local_3d": 0.98562, "global_2d": 0.57844, "local_2d": 1.02381, "geo": 0.97264, "contrast": 0.59281, "loss": 4.65448}
+{"epoch": 12, "global_3d": 0.50553, "local_3d": 0.98297, "global_2d": 0.5945, "local_2d": 1.02175, "geo": 0.9672, "contrast": 0.59068, "loss": 4.66262}
+{"epoch": 13, "global_3d": 0.46977, "local_3d": 0.97966, "global_2d": 0.55534, "local_2d": 1.0189, "geo": 0.96426, "contrast": 0.58805, "loss": 4.57599}
+{"epoch": 14, "global_3d": 0.50353, "local_3d": 0.97782, "global_2d": 0.60016, "local_2d": 1.01802, "geo": 0.95864, "contrast": 0.5882, "loss": 4.64636}
+{"epoch": 15, "global_3d": 0.49956, "local_3d": 0.97675, "global_2d": 0.58057, "local_2d": 1.01763, "geo": 0.96004, "contrast": 0.5845, "loss": 4.61906}
+saved pointad_plus checkpoint to checkpoints/pointad_plus.pt
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:127: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+/usr/local/lib/python3.11/site-packages/transformers/tokenization_utils_base.py:1601: FutureWarning: `clean_up_tokenization_spaces` was not set. It will be set to `True` by default. This behavior will be depracted in transformers v4.45, and will be then set to `False` by default. For more details check this issue: https://github.com/huggingface/transformers/issues/31884
+  warnings.warn(
+wrote pointad_plus predictions for splits ['val', 'test'] to outputs/pointad_plus_predictions.jsonl
+{
+  "experiments": {
+    "procedural_one_vs_rest_zs_3d": {
+      "slice": "train",
+      "results": {
+        "clip_rendering": {
+          "p_auroc": 40.334948103593455,
+          "aupro": 9.165801107458345,
+          "i_auroc": 47.43589743589744,
+          "ap": 82.17747103523915
+        },
+        "pointad_plus": {
+          "p_auroc": 79.61891982190302,
+          "aupro": 56.77074221595234,
+          "i_auroc": 78.41880341880342,
+          "ap": 94.37278361110867
+        },
+        "pointad": {
+          "p_auroc": 76.08808374232072,
+          "aupro": 51.906369356785454,
+          "i_auroc": 77.35042735042735,
+          "ap": 93.70969342190297
+        }
+      }
+    }
+  }
+}
+{
+  "experiments": {
+    "procedural_one_vs_rest_zs_3d": {
+      "slice": "train",
+      "results": {
+        "clip_rendering": {
+          "p_auroc": 40.334948103593455,
+          "aupro": 9.165801107458345,
+          "i_auroc": 47.43589743589744,
+          "ap": 82.17747103523915
+        },
+        "pointad_plus": {
+          "p_auroc": 79.61891982190302,
+          "aupro": 56.77074221595234,
+          "i_auroc": 78.41880341880342,
+          "ap": 94.37278361110867
+        },
+        "pointad": {
+          "p_auroc": 76.08808374232072,
+          "aupro": 51.906369356785454,
+          "i_auroc": 77.35042735042735,
+          "ap": 93.70969342190297
+        }
+      }
+    }
+  }
+}
+{
+  "clip_rendering": {
+    "p_auroc": 36.195189518395836,
+    "aupro": 7.899246998072777,
+    "i_auroc": 49.479166666666664,
+    "ap": 82.2458590869909
+  },
+  "pointad_plus": {
+    "p_auroc": 81.83297296511631,
+    "aupro": 58.64415388177621,
+    "i_auroc": 81.38020833333333,
+    "ap": 93.44842231003095
+  },
+  "pointad": {
+    "p_auroc": 79.06728134626375,
+    "aupro": 54.229021481742905,
+    "i_auroc": 80.42534722222223,
+    "ap": 93.36534398252512
+  }
+}

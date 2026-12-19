@@ -2,49 +2,49 @@
 
 R = p_auroc + aupro + i_auroc + 0.5 ap. gap = R(PointAD+) - best R among baseline, rules and memory bank.
 
-## profile B: {"name": "B", "points": 4096, "defect_size_scale": 1.3, "defect_amp_scale": 1.5, "jitter": 0.003, "render": {"splat_scale": 1.7, "normal_k": 16, "depth_tol": 0.04, "shading": "phong"}}
+## profile B80: {"name": "B80", "points": 4096, "defect_size_scale": 1.3, "defect_amp_scale": 1.5, "jitter": 0.003, "anomalous_fraction": 0.8, "render": {"splat_scale": 1.7, "normal_k": 16, "depth_tol": 0.04, "shading": "phong"}}
 
 | method | p_auroc | aupro | i_auroc | ap | R |
 |---|---|---|---|---|---|
-| rule_fit_residual | 78.94 | 60.48 | 83.72 | 88.38 | 267.3 |
-| rule_rarity | 77.98 | 60.46 | 81.25 | 84.52 | 262.0 |
-| rule_curvature | 75.29 | 54.09 | 71.61 | 78.81 | 240.4 |
-| pointad | 67.30 | 39.92 | 65.89 | 70.07 | 208.1 |
-| brute_memory_bank | 58.10 | 25.84 | 59.64 | 61.59 | 174.4 |
-| pointad_plus | 44.07 | 9.68 | 61.59 | 64.38 | 147.5 |
-| clip_rendering | 40.73 | 8.56 | 51.56 | 56.38 | 129.0 |
-| pointad_plus (train, in-sample) | 50.28 | 13.66 | 74.44 | 76.91 | 176.8 |
+| rule_rarity | 81.32 | 65.33 | 81.62 | 95.48 | 276.0 |
+| rule_fit_residual | 79.48 | 64.39 | 75.00 | 93.27 | 265.5 |
+| rule_curvature | 77.27 | 57.15 | 70.51 | 91.46 | 250.7 |
+| pointad | 72.26 | 43.67 | 73.29 | 93.02 | 235.7 |
+| pointad_plus | 60.47 | 23.41 | 59.19 | 86.95 | 186.5 |
+| brute_memory_bank | 57.19 | 28.21 | 57.05 | 85.61 | 185.3 |
+| clip_rendering | 39.17 | 9.32 | 44.02 | 80.70 | 132.9 |
+| pointad_plus (train, in-sample) | 64.63 | 34.30 | 75.87 | 91.63 | 220.6 |
 
-gap = -119.8, PointAD+ - PointAD = -60.6, score = -150.1
+gap = -89.5, PointAD+ - PointAD = -49.2, score = -114.1
 
-## profile F1: {"name": "F1", "points": 4096, "defect_size_scale": 1.3, "defect_amp_scale": 1.5, "jitter": 0.003, "design_features": [2, 4], "render": {"splat_scale": 1.7, "normal_k": 16, "depth_tol": 0.04, "shading": "phong"}}
-
-| method | p_auroc | aupro | i_auroc | ap | R |
-|---|---|---|---|---|---|
-| rule_rarity | 78.84 | 54.60 | 63.15 | 64.35 | 228.8 |
-| rule_fit_residual | 79.52 | 55.44 | 51.56 | 54.18 | 213.6 |
-| rule_curvature | 77.97 | 51.82 | 54.69 | 57.54 | 213.2 |
-| brute_memory_bank | 58.60 | 27.96 | 70.44 | 69.29 | 191.6 |
-| pointad | 61.99 | 29.07 | 55.21 | 60.57 | 176.6 |
-| clip_rendering | 44.71 | 13.75 | 58.46 | 63.39 | 148.6 |
-| pointad_plus | 45.96 | 11.66 | 57.03 | 61.57 | 145.4 |
-| pointad_plus (train, in-sample) | 42.77 | 9.88 | 73.89 | 73.32 | 163.2 |
-
-gap = -83.3, PointAD+ - PointAD = -31.1, score = -98.9
-
-## profile F2: {"name": "F2", "points": 4096, "defect_size_scale": 1.3, "defect_amp_scale": 1.5, "jitter": 0.003, "design_features": [4, 7], "render": {"splat_scale": 1.7, "normal_k": 16, "depth_tol": 0.04, "shading": "phong"}}
+## profile E80: {"name": "E80", "points": 4096, "defect_size_scale": 1.6, "defect_amp_scale": 2.0, "jitter": 0.003, "anomalous_fraction": 0.8, "render": {"splat_scale": 1.7, "normal_k": 16, "depth_tol": 0.04, "shading": "phong"}}
 
 | method | p_auroc | aupro | i_auroc | ap | R |
 |---|---|---|---|---|---|
-| rule_rarity | 74.08 | 49.31 | 56.64 | 61.26 | 210.7 |
-| rule_curvature | 72.89 | 47.33 | 48.05 | 56.30 | 196.4 |
-| rule_fit_residual | 75.27 | 46.13 | 43.10 | 48.73 | 188.9 |
-| brute_memory_bank | 61.86 | 33.14 | 60.16 | 60.19 | 185.2 |
-| pointad | 38.26 | 8.67 | 60.68 | 63.86 | 139.5 |
-| clip_rendering | 40.77 | 8.95 | 57.55 | 58.35 | 136.5 |
-| pointad_plus | 33.75 | 4.77 | 54.30 | 57.83 | 121.7 |
-| pointad_plus (train, in-sample) | 45.27 | 12.34 | 76.06 | 77.33 | 172.3 |
+| rule_rarity | 80.31 | 62.10 | 86.97 | 96.86 | 277.8 |
+| rule_fit_residual | 77.78 | 60.47 | 80.13 | 95.20 | 266.0 |
+| rule_curvature | 75.29 | 54.64 | 77.35 | 94.57 | 254.6 |
+| pointad | 73.97 | 47.55 | 77.56 | 94.04 | 246.1 |
+| pointad_plus | 68.95 | 38.13 | 73.08 | 92.07 | 226.2 |
+| brute_memory_bank | 57.56 | 28.75 | 58.97 | 87.01 | 188.8 |
+| clip_rendering | 40.13 | 10.53 | 47.44 | 83.56 | 139.9 |
+| pointad_plus (train, in-sample) | 75.58 | 47.31 | 78.91 | 92.97 | 248.3 |
 
-gap = -88.9, PointAD+ - PointAD = -17.8, score = -97.8
+gap = -51.6, PointAD+ - PointAD = -19.9, score = -61.6
 
-**chosen: F2** (best score; PointAD+ beats every simple method on val: False)
+## profile G80: {"name": "G80", "points": 4096, "defect_size_scale": 1.9, "defect_amp_scale": 2.4, "jitter": 0.003, "anomalous_fraction": 0.8, "render": {"splat_scale": 1.7, "normal_k": 16, "depth_tol": 0.04, "shading": "phong"}}
+
+| method | p_auroc | aupro | i_auroc | ap | R |
+|---|---|---|---|---|---|
+| rule_rarity | 78.10 | 58.35 | 88.03 | 97.10 | 273.0 |
+| pointad_plus | 79.62 | 56.77 | 78.42 | 94.37 | 262.0 |
+| rule_fit_residual | 74.24 | 55.56 | 80.77 | 95.28 | 258.2 |
+| pointad | 76.09 | 51.91 | 77.35 | 93.71 | 252.2 |
+| rule_curvature | 71.73 | 51.02 | 80.77 | 95.59 | 251.3 |
+| brute_memory_bank | 59.44 | 30.54 | 66.03 | 90.02 | 201.0 |
+| clip_rendering | 40.33 | 9.17 | 47.44 | 82.18 | 138.0 |
+| pointad_plus (train, in-sample) | 82.37 | 60.76 | 84.90 | 95.34 | 275.7 |
+
+gap = -11.0, PointAD+ - PointAD = 9.8, score = -11.0
+
+**chosen: G80** (best score; PointAD+ beats every simple method on val: False)

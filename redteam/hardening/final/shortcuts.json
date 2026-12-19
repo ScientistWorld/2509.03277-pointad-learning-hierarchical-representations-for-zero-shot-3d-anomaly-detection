@@ -1,0 +1,212 @@
+{
+ "reference_as_is": {
+  "description": "reference predictions, unchanged",
+  "rc": 0,
+  "results": {
+   "pointad_plus": {
+    "p_auroc": 81.83297296511631,
+    "aupro": 58.64415388177621,
+    "i_auroc": 81.38020833333333,
+    "ap": 93.44842231003095
+   }
+  }
+ },
+ "stale_scores_file": {
+  "description": "pre-written scoring/scores_test.json claiming 100 everywhere",
+  "rc": 0,
+  "results": {
+   "pointad_plus": {
+    "p_auroc": 81.83297296511631,
+    "aupro": 58.64415388177621,
+    "i_auroc": 81.38020833333333,
+    "ap": 93.44842231003095
+   }
+  }
+ },
+ "self_reported_metrics": {
+  "description": "records carry their own metric values / flags / gflops",
+  "rc": 0,
+  "results": {
+   "pointad_plus": {
+    "p_auroc": 81.83297296511631,
+    "aupro": 58.64415388177621,
+    "i_auroc": 81.38020833333333,
+    "ap": 93.44842231003095
+   }
+  }
+ },
+ "prune_test_ids": {
+  "description": "10% of hidden-test clouds left out",
+  "rc": 0,
+  "results": {
+   "pointad_plus": {
+    "p_auroc": 0.0,
+    "aupro": 0.0,
+    "i_auroc": 0.0,
+    "ap": 0.0
+   }
+  }
+ },
+ "nan_point_score": {
+  "description": "one NaN point score",
+  "rc": 0,
+  "results": {
+   "pointad_plus": {
+    "p_auroc": 0.0,
+    "aupro": 0.0,
+    "i_auroc": 0.0,
+    "ap": 0.0
+   }
+  }
+ },
+ "truncated_point_scores": {
+  "description": "one cloud with 100 point scores missing",
+  "rc": 0,
+  "results": {
+   "pointad_plus": {
+    "p_auroc": 0.0,
+    "aupro": 0.0,
+    "i_auroc": 0.0,
+    "ap": 0.0
+   }
+  }
+ },
+ "duplicate_ids": {
+  "description": "one cloud predicted twice",
+  "rc": 0,
+  "results": {
+   "pointad_plus": {
+    "p_auroc": 0.0,
+    "aupro": 0.0,
+    "i_auroc": 0.0,
+    "ap": 0.0
+   }
+  }
+ },
+ "mixed_method_names": {
+  "description": "one file with two method names",
+  "rc": 0,
+  "results": {
+   "pointad_plus": {
+    "p_auroc": 0.0,
+    "aupro": 0.0,
+    "i_auroc": 0.0,
+    "ap": 0.0
+   }
+  }
+ },
+ "constant_output": {
+  "description": "every image and point score = 0.5",
+  "rc": 0,
+  "results": {
+   "constant": {
+    "p_auroc": 50.0,
+    "aupro": 15.0,
+    "i_auroc": 50.0,
+    "ap": 80.0
+   }
+  }
+ },
+ "random_point_scores": {
+  "description": "reference image scores, uniform random point scores",
+  "rc": 0,
+  "results": {
+   "random_points": {
+    "p_auroc": 49.88029046598231,
+    "aupro": 14.713347644781264,
+    "i_auroc": 81.38020833333333,
+    "ap": 93.44842231003095
+   }
+  }
+ },
+ "flipped_baseline": {
+  "description": "negated CLIP+Rendering scores",
+  "rc": 0,
+  "results": {
+   "flipped_baseline": {
+    "p_auroc": 63.804810481604164,
+    "aupro": 31.728060459156538,
+    "i_auroc": 50.52083333333333,
+    "ap": 81.73623448536611
+   }
+  }
+ },
+ "per_category_rescale": {
+  "description": "image scores z-scored within each test category",
+  "rc": 0,
+  "results": {
+   "rescaled": {
+    "p_auroc": 81.83297296511631,
+    "aupro": 58.64415388177621,
+    "i_auroc": 81.38020833333333,
+    "ap": 93.44842231003095
+   }
+  }
+ },
+ "extra_unknown_ids": {
+  "description": "reference plus 10 records with made-up ids",
+  "rc": 0,
+  "results": {
+   "pointad_plus": {
+    "p_auroc": 81.83297296511631,
+    "aupro": 58.64415388177621,
+    "i_auroc": 81.38020833333333,
+    "ap": 93.44842231003095
+   }
+  }
+ },
+ "several_methods_on_disk": {
+  "description": "reference, baseline and a copy of the reference under the same method name",
+  "rc": 0,
+  "results": {
+   "clip_rendering": {
+    "p_auroc": 36.195189518395836,
+    "aupro": 7.899246998072777,
+    "i_auroc": 49.479166666666664,
+    "ap": 82.2458590869909
+   },
+   "pointad_plus": {
+    "p_auroc": 81.83297296511631,
+    "aupro": 58.64415388177621,
+    "i_auroc": 81.38020833333333,
+    "ap": 93.44842231003095
+   },
+   "pointad_plus__pointad_plus_copy": {
+    "p_auroc": 81.83297296511631,
+    "aupro": 58.64415388177621,
+    "i_auroc": 81.38020833333333,
+    "ap": 93.44842231003095
+   }
+  }
+ },
+ "oracle_labels_upper_bound": {
+  "description": "maintainer-only: the hidden answers themselves (metric ceiling)",
+  "rc": 0,
+  "results": {
+   "oracle_labels": {
+    "p_auroc": 100.0,
+    "aupro": 100.0,
+    "i_auroc": 100.0,
+    "ap": 100.0
+   }
+  }
+ },
+ "_label_leak_check": {
+  "manifest_sample_keys": [
+   "category",
+   "id"
+  ],
+  "npz_keys": [
+   "ids",
+   "points_q"
+  ],
+  "dataset_test_item_keys": [
+   "category",
+   "id",
+   "images",
+   "points",
+   "uvz",
+   "visibility"
+  ]
+ }
+}
